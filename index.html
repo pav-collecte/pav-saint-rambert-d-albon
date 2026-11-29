@@ -2155,7 +2155,8 @@ function verifierCodeCommune(pref) {
   if (!pref || codeDemande) return;
   const n0 = (CONF.commune && CONF.commune.nom) || "";
   const deNom = n0 ? (/^[aeiouyhàâéèêîôû]/i.test(n0) ? "d'" : "de ") + n0 : "de la commune";
-  if (CODE && !CODE.toUpperCase().startsWith(pref.toUpperCase())) {
+  /* Le code administrateur commun (ADMIN…) vaut pour toutes les communes : le serveur le vérifie. */
+  if (CODE && !CODE.toUpperCase().startsWith("ADMIN") && !CODE.toUpperCase().startsWith(pref.toUpperCase())) {
     codeDemande = true;
     try { localStorage.removeItem("pav-admin"); } catch {}
     poserCode("");
