@@ -449,6 +449,10 @@ et « Envoyer » juste dessous, sous le même pouce. */
   font-family: var(--font-ui); font-size: .9rem; font-weight: 600;
 }
 .share-l svg { width: 18px; height: 18px; flex: none; }
+.pied-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 460px; margin: 18px auto 6px; }
+.pied-actions .share-l { margin: 0; width: 100%; min-height: 50px; padding: 10px 12px; font-size: .86rem; line-height: 1.2; text-align: left; justify-content: flex-start; }
+.pied-actions .share-l span { min-width: 0; }
+#inst-b2 { color: var(--ok); border-color: var(--ok); }
 .share-l:active { background: var(--bg); color: var(--ink); }
 .code-i {
   width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px;
@@ -707,6 +711,8 @@ fois confirmés sur place par un agent. Masqué quand il n'y en a pas. -->
 
   <p class="note" id="note"></p>
 
+  <!-- Actions occasionnelles du pied de page, rangées en grille de 2 colonnes. -->
+  <div class="pied-actions">
   <!-- Import depuis la galerie : rarement utilisé, donc en pied de page avec les autres
        actions occasionnelles. Le panneau des photos à placer, lui, reste près des points. -->
   <button type="button" class="share-l" id="galerie">
@@ -725,6 +731,13 @@ fois confirmés sur place par un agent. Masqué quand il n'y en a pas. -->
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 19 4"/><path d="m16 7 2 2"/><path d="m19.5 4.5 2 2"/></svg>
     <span id="code-l">Code d'accès</span>
   </button>
+  <!-- Installation / réinstallation sur l'écran d'accueil, toujours disponible ici
+       (la proposition automatique, elle, ne revient qu'après 3 jours). -->
+  <button type="button" class="share-l" id="inst-b2">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/><path d="M10 18.5h4"/></svg>
+    <span id="inst-b2-t">Installer sur l'écran d'accueil</span>
+  </button>
+  </div>
   <!-- Version du moteur (version.json, écrit par la diffusion) : pour savoir
      d'un coup d'œil quelle version tourne sur le téléphone. -->
 <p class="ver" id="ver"></p>
@@ -2220,6 +2233,10 @@ if (it.propre) fd.append("propre", it.propre); // îlot signalé propre par l'ag
       const r = await fetch(ENDPOINT, { method: "POST", body: fd });
       /* Un code refusé ne se répare pas en réessayant : on désarme, on le dit,
          et la photo reste en file — elle partira une fois le code corrigé. */
+      if (r.status === 403) {
+        const t403 = await r.clone().text().catch(() => "");
+        if (/suspendu/i.test(t403)) { dernierEtat = "Accès suspendu par la mairie — les photos restent en attente sur le téléphone"; armer(false); sonEchec(); break; }
+      }
       if (r.status === 401 || r.status === 403) {
         dernierEtat = "Code d'accès refusé — vérifie-le auprès de la mairie";
         armer(false); sonEchec();
@@ -2601,6 +2618,13 @@ async function verifierRole() {
     let j = null; try { j = JSON.parse(brut); } catch {}
     /* Code supprimé ou désactivé depuis la console : le serveur le refuse dès
        l'ouverture. On l'oublie et on demande le nouveau, au lieu de le garder. */
+    /* Agent suspendu par la mairie : on garde son code et on le prévient. */
+    if (r.status === 403 && /suspendu/i.test(brut)) {
+      ADMIN = { code: CODE, admin: false };
+      dernierEtat = "Accès suspendu par la mairie — ton code est gardé, tes photos partiront quand l'accès sera rétabli";
+      try { majFile(); } catch {}
+      return;
+    }
     if (r.status === 401 && /code/i.test(brut)) {
       ADMIN = null; try { localStorage.removeItem("pav-admin"); } catch {}
       poserCode(""); majMode();
@@ -3034,45 +3058,80 @@ try { dessiner(document.getElementById('qr'), adresse); } catch {}
    geste à faire (Partager → « Sur l'écran d'accueil »). « Plus tard » : reproposé 3 jours après. */
 (function () {
   var b = document.getElementById("inst"); if (!b) return;
+  var txt = document.getElementById("inst-txt"), ok = document.getElementById("inst-ok"), non = document.getElementById("inst-non");
+  var bt = document.getElementById("inst-b2"), btT = document.getElementById("inst-b2-t");
+  /* Ouverte depuis l'icône de l'écran d'accueil = installée. */
   var installee = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if (installee) { try { localStorage.setItem("pav-installee", "1"); } catch (e) {} }
+  var dejaInstallee = installee;
+  try { if (localStorage.getItem("pav-installee") === "1") dejaInstallee = true; } catch (e) {}
   var CLE = "pav-install-plus-tard", invite = null, montre = false;
-  /* Déjà installée : ouverte depuis l'icône, ou installée un jour depuis ce navigateur. */
-  if (installee) { try { localStorage.setItem("pav-installee", "1"); } catch (e) {} return; }
-  try { if (localStorage.getItem("pav-installee") === "1") return; } catch (e) {}
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var lire = function () { try { return Number(localStorage.getItem(CLE)) || 0; } catch (e) { return 0; } };
-  function montrer() {
-    if (montre || Date.now() - lire() < 3 * 864e5) return;
-    var code = document.getElementById("code-s"); if (code && !code.hidden) { setTimeout(montrer, 4000); return; }
-    if (ios) {
-      document.getElementById("inst-txt").innerHTML = "Touche <b style=\"display:inline;font-size:inherit\">Partager</b> (le carré avec une flèche ⬆️) en bas de Safari, puis <b style=\"display:inline;font-size:inherit\">« Sur l'écran d'accueil »</b>. Garde ton code : l'appli installée te le redemandera une fois.";
-      document.getElementById("inst-ok").textContent = "J'ai compris";
-    } else if (!invite) {
-      document.getElementById("inst-txt").textContent = "Ouvre le menu du navigateur (⋮ en haut à droite) puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».";
-      document.getElementById("inst-ok").textContent = "J'ai compris";
+  var B = function (s) { return '<b style="display:inline;font-size:inherit">' + s + '</b>'; };
+  function majBouton() {
+    if (!btT) return;
+    btT.textContent = installee ? "Réinstaller l'appli" : (invite ? "Installer sur l'écran d'accueil" : (dejaInstallee ? "Réinstaller sur l'écran d'accueil" : "Installer sur l'écran d'accueil"));
+  }
+  /* Explications selon le téléphone ; manuel = demandé avec le bouton du bas de page. */
+  function preparer(manuel) {
+    non.textContent = manuel ? "Fermer" : "Plus tard";
+    if (installee) {
+      txt.innerHTML = "L'appli est déjà installée sur ce téléphone. Pour la réinstaller : appui long sur son icône, puis " + B("Supprimer") + " ou " + B("Désinstaller") + ". Rouvre ensuite " + B(location.host + location.pathname.replace(/\/$/, "")) + " dans le navigateur et touche « Installer sur l'écran d'accueil » en bas de la page. Ton code d'accès te sera redemandé une fois.";
+      ok.textContent = "J'ai compris";
+    } else if (invite) {
+      txt.textContent = "Une icône sur l'écran d'accueil : l'appli s'ouvre en plein écran, comme une vraie application.";
+      ok.textContent = "Installer";
+    } else if (ios) {
+      txt.innerHTML = "Touche " + B("Partager") + " (le carré avec une flèche ⬆️) en bas de Safari, puis " + B("« Sur l'écran d'accueil »") + ". Si l'appli y est déjà, supprime d'abord l'ancienne icône (appui long). Garde ton code : l'appli installée te le redemandera une fois.";
+      ok.textContent = "J'ai compris";
+    } else {
+      txt.innerHTML = "Ouvre le menu du navigateur (" + B("⋮") + " en haut à droite) puis " + B("« Ajouter à l'écran d'accueil »") + " ou " + B("« Installer l'application »") + "." + (dejaInstallee ? " Si l'appli est déjà installée, ouvre-la plutôt depuis son icône ; pour la réinstaller, supprime d'abord l'icône (appui long)." : "");
+      ok.textContent = "J'ai compris";
     }
-    montre = true; b.hidden = false;
+  }
+  /* Proposition automatique : seulement si jamais installée, et pas plus d'une fois tous les 3 jours. */
+  function montrer() {
+    if (montre || dejaInstallee || Date.now() - lire() < 3 * 864e5) return;
+    var code = document.getElementById("code-s"); if (code && !code.hidden) { setTimeout(montrer, 4000); return; }
+    preparer(false); montre = true; b.hidden = false;
   }
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault(); invite = e;
-    document.getElementById("inst-txt").textContent = "Une icône sur l'écran d'accueil : l'appli s'ouvre en plein écran, comme une vraie application.";
-    document.getElementById("inst-ok").textContent = "Installer";
+    /* Le navigateur propose l'installation : l'appli n'est donc plus installée (icône supprimée). */
+    if (!installee) { dejaInstallee = false; try { localStorage.removeItem("pav-installee"); } catch (er) {} }
+    majBouton();
+    if (!b.hidden) preparer(non.textContent === "Fermer");
     if (montre) return; setTimeout(montrer, 2500);
   });
-  window.addEventListener("appinstalled", function () { b.hidden = true; invite = null; try { localStorage.setItem("pav-installee", "1"); } catch (e) {} });
-  document.getElementById("inst-ok").addEventListener("click", function () {
-    if (!invite) { b.hidden = true; try { localStorage.setItem(CLE, String(Date.now())); } catch (e) {} return; }
+  window.addEventListener("appinstalled", function () {
+    b.hidden = true; invite = null; dejaInstallee = true;
+    try { localStorage.setItem("pav-installee", "1"); } catch (e) {}
+    majBouton();
+  });
+  ok.addEventListener("click", function () {
+    if (!invite || installee) { b.hidden = true; return; }
     invite.prompt();
     (invite.userChoice || Promise.resolve({})).then(function (c) {
-      b.hidden = true; invite = null;
+      b.hidden = true; invite = null; majBouton();
       if (!c || c.outcome !== "accepted") { try { localStorage.setItem(CLE, String(Date.now())); } catch (e) {} }
     });
   });
-  document.getElementById("inst-non").addEventListener("click", function () { b.hidden = true; try { localStorage.setItem(CLE, String(Date.now())); } catch (e) {} });
-  /* Sans fenêtre système (iPhone, Firefox…) : le mode d'emploi s'affiche après quelques secondes. */
-  /* Chrome, Edge, Samsung : sans fenêtre système, c'est que l'appli est déjà installée → rien. */
+  non.addEventListener("click", function () {
+    b.hidden = true;
+    if (non.textContent !== "Fermer") { try { localStorage.setItem(CLE, String(Date.now())); } catch (e) {} }
+  });
+  /* Bouton du bas de page : installer ou réinstaller à tout moment. */
+  if (bt) bt.addEventListener("click", function () {
+    if (invite && !installee) { ok.click(); return; }
+    preparer(true); b.hidden = false;
+  });
+  majBouton();
+  /* Sans fenêtre système (Firefox…) : le mode d'emploi s'affiche après quelques secondes.
+     iPhone : rien d'automatique au lancement (l'installation ne peut pas s'y faire seule) ;
+     le bouton du bas de page donne le geste à faire. */
   var gereInstall = "onbeforeinstallprompt" in window;
-  setTimeout(function () { if (!invite && (ios || !gereInstall)) montrer(); }, ios ? 4000 : 9000);
+  if (!installee && !ios) setTimeout(function () { if (!invite && !gereInstall) montrer(); }, 9000);
 })();
 </script>
 </body>
