@@ -1,10 +1,9 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-11-29T20:25:28Z",
+ "maj": "2026-11-30T07:32:03Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
- "referentiel": [],
- "aVerifier": [
+ "referentiel": [
   {
    "site": "SRAL-01",
    "nom": "Rue du Val d'Or",
@@ -1118,5 +1117,6 @@
    "nbUnites": 1
   }
  ],
+ "aVerifier": [],
  "observations": []
 }
