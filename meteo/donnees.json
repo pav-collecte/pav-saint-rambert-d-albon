@@ -1,7 +1,7 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-12-01T10:53:30Z",
+ "maj": "2026-12-01T11:04:04Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
  "referentiel": [
   {
@@ -1065,54 +1065,6 @@
    "nom": "Rue du Terraly",
    "lat": 45.299191,
    "lon": 4.817872,
-   "flux": "textile",
-   "nbUnites": 1
-  },
-  {
-   "site": "SRAL-25",
-   "nom": "Avenue de Lyon",
-   "lat": 45.299007,
-   "lon": 4.811032,
-   "flux": "ordures_menageres",
-   "nbUnites": 1
-  },
-  {
-   "site": "SRAL-25",
-   "nom": "Avenue de Lyon",
-   "lat": 45.299007,
-   "lon": 4.811032,
-   "flux": "emballages",
-   "nbUnites": 1
-  },
-  {
-   "site": "SRAL-25",
-   "nom": "Avenue de Lyon",
-   "lat": 45.299007,
-   "lon": 4.811032,
-   "flux": "verre",
-   "nbUnites": 1
-  },
-  {
-   "site": "SRAL-25",
-   "nom": "Avenue de Lyon",
-   "lat": 45.299007,
-   "lon": 4.811032,
-   "flux": "papier",
-   "nbUnites": 1
-  },
-  {
-   "site": "SRAL-25",
-   "nom": "Avenue de Lyon",
-   "lat": 45.299007,
-   "lon": 4.811032,
-   "flux": "carton",
-   "nbUnites": 1
-  },
-  {
-   "site": "SRAL-25",
-   "nom": "Avenue de Lyon",
-   "lat": 45.299007,
-   "lon": 4.811032,
    "flux": "textile",
    "nbUnites": 1
   }
