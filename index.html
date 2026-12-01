@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!-- Le moteur lit le code d'accès après « # » : la console s'en sert pour choisir le format des liens. -->
+<meta name="pav-code-fragment" content="1">
 <!-- SANS cette balise, le téléphone rend la page en largeur bureau (≈785 px)
      puis la réduit : tout devient minuscule. C'est la ligne la plus
      importante du fichier pour un outil de terrain. -->
@@ -2430,20 +2432,29 @@ $("code-ok").addEventListener("click", () => {
 });
 $("code-i").addEventListener("keydown", e => { if (e.key === "Enter") $("code-ok").click(); });
 
-/* Lien personnel distribué par la mairie : …/?code=XXX-XXXXXX. On le range et
-   on le retire aussitôt de l'adresse, pour qu'il ne reste ni dans l'historique
-   ni dans un lien repartagé depuis le téléphone. */
-(() => {
+/* Lien personnel distribué par la mairie : …/#code=XXX-XXXXXX (nouveau : la
+   partie après « # » n'est jamais envoyée au serveur qui héberge le site) ou
+   …/?code=XXX-XXXXXX (ancien format, QR déjà imprimés : toujours accepté).
+   On le range et on le retire aussitôt de l'adresse, pour qu'il ne reste ni
+   dans l'historique ni dans un lien repartagé depuis le téléphone. */
+const lireCodeAdresse = () => {
   try {
     const u = new URL(location.href);
-    const c = u.searchParams.get("code");
+    const h = new URLSearchParams(u.hash.replace(/^#/, ""));
+    const c = h.get("code") || u.searchParams.get("code");
     if (c) {
       poserCode(c);
       u.searchParams.delete("code");
-      history.replaceState(null, "", u.pathname + u.search + u.hash);
+      h.delete("code");
+      const reste = h.toString();
+      history.replaceState(null, "", u.pathname + u.search + (reste ? "#" + reste : ""));
     }
   } catch {}
-})();
+};
+lireCodeAdresse();
+/* Lien « #code= » ouvert alors que l'appli est déjà affichée dans l'onglet :
+   le navigateur ne recharge pas la page, seul le « # » change. */
+addEventListener("hashchange", lireCodeAdresse);
 poserCode(CODE);
 
 /* ── démarrage ─────────────────────────────────────────────────────────── */
