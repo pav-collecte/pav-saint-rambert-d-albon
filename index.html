@@ -982,7 +982,10 @@ async function chargerReferentiel() {
     majDerniers(d);
     const sites = sitesDepuis(d);
     if (!sites.length) return;                         // jamais effacer sur une réponse vide
-    SITES = sites; appliquerValides(d); // points validés ici, pas encore publiés appliquerModifs(d); // îlots modifiés ici (crayon), pas encore publiés
+    /* Points retirés ici depuis moins d'un jour : écartés tant que la publication ne les a pas encore sortis. */
+    SITES = sites.filter(x => !(typeof RETIRES === "object" && RETIRES[x.code]));
+    appliquerValides(d); // points validés ici, pas encore publiés
+    appliquerModifs(d);  // îlots modifiés ici (crayon), pas encore publiés
     try { localStorage.setItem("pav-referentiel", JSON.stringify(sites)); } catch {}
     // Le mode démo a pu démarrer avant l'arrivée du référentiel.
     if (demo && !choixManuel && !courant) demarrerDemo("");
@@ -1409,6 +1412,7 @@ document.addEventListener("click", (e) => {
   else prompt("Coordonnées du point :", texte);
 });
 function rendre() {
+  if (courant && typeof RETIRES === "object" && RETIRES[courant.code]) { courant = null; choixManuel = false; }
   { const pc = document.querySelector(".point");
     if (pc) pc.classList.toggle("detecte", !!(courant && gpsSite && courant.code === gpsSite.code)); }
   /* Le relevé n'est pas une liste à finir : un agent passe où il passe. Le
@@ -2634,8 +2638,24 @@ créés « à vérifier » depuis la console. Personne ne les a vus : leur posit
 et leurs conteneurs sont à confirmer devant les colonnes. Ils restent hors de
 la tournée — et donc de la météo — tant qu'un agent ne les a pas validés.
 La position retenue est celle du téléphone au moment de la validation. */
+/* Points retirés depuis ce téléphone (édition) : le référentiel publié ne suit qu'à la prochaine
+   publication (15 min au plus). En attendant, on ne les propose plus, ni en tournée ni « à vérifier ». */
+const RETIRES = {};
+try { const o = JSON.parse(localStorage.getItem("pav-retires") || "{}"); for (const k in o) if (Date.now() - o[k] < 864e5) RETIRES[k] = o[k]; } catch {}
 let A_VERIFIER = [];
-try { A_VERIFIER = JSON.parse(localStorage.getItem("pav-averifier") || "[]"); } catch {}
+try { A_VERIFIER = JSON.parse(localStorage.getItem("pav-averifier") || "[]").filter(x => !RETIRES[x.code]); } catch {}
+window.pavRetire = code => {
+  RETIRES[code] = Date.now();
+  try { localStorage.setItem("pav-retires", JSON.stringify(RETIRES)); } catch {}
+  A_VERIFIER = A_VERIFIER.filter(x => x.code !== code); sauverAVerifier();
+  if (AV_PROP === code) AV_PROP = null;
+  if (averifOuvert === code) averifOuvert = null;
+  /* Le point affiché (choisi ou reconnu par le GPS) est gardé à part de la liste : on le lâche aussi. */
+  const i = SITES.findIndex(x => x.code === code); if (i >= 0) SITES.splice(i, 1);
+  if (courant && courant.code === code) { courant = null; choixManuel = false; }
+  if (gpsSite && gpsSite.code === code) gpsSite = null;
+  try { rendreAVerifier(true); rendre(); } catch {}
+};
 let averifOuvert = null, averifEnvoi = false;
 /* Rôle du code d'accès. Seul un « administrateur terrain » (réglé dans la
 console, onglet Releveurs de la commune) valide ou écarte les points à
@@ -2717,7 +2737,7 @@ function appliquerValides(d) {
       : !((d.aVerifier || []).some(r => String(r.site) === code)));
     if (reflete || Date.now() - v.t > 48 * 3600000) { delete VALIDES[code]; continue; }
     A_VERIFIER = A_VERIFIER.filter(x => x.code !== code);
-    if (v.site && !SITES.some(s => s.code === code)) SITES.push(v.site);
+    if (v.site && !SITES.some(s => s.code === code) && !(typeof RETIRES === "object" && RETIRES[code])) SITES.push(v.site);
   }
   sauverValides();
 }
@@ -2735,7 +2755,7 @@ function aVerifierDepuis(d) {
     if (!s) { s = { code, nom: String(r.nom || code), lat: Number(r.lat), lon: Number(r.lon), postes: {} }; par.set(code, s); }
     if (r.flux) s.postes[r.flux] = (s.postes[r.flux] || 0) + Math.max(0, Math.round(Number(r.nbUnites) || 0));
   }
-  return [...par.values()].filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon));
+  return [...par.values()].filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon) && !RETIRES[s.code]);
 }
 
 async function chargerAVerifier() {
@@ -3163,7 +3183,7 @@ try { dessiner(document.getElementById('qr'), adresse); } catch {}
 </script>
 
 <script src="avis.js" data-page="collecte" defer></script>
-<script src="edition.js?v=20261127b" data-cartes="#round li:not(.vgs)" defer></script>
+<script src="edition.js?v=20261202c" data-cartes="#round li:not(.vgs)" defer></script>
 <script>
 /* Installation sur l'écran d'accueil, proposée automatiquement tant que l'appli est ouverte
    dans le navigateur. Android / Chrome : la fenêtre d'installation du système. iPhone : le

@@ -140,7 +140,11 @@ try { var a = JSON.parse(lire("pav-admin") || "null"); return !!(a && a.admin &&
         var val = {}; try { val = JSON.parse(lire("pav-valides") || "{}") || {}; } catch (e) {}
         if (loc && val[c] && val[c].site) { p = { code: c, nom: String(loc.nom || c), lat: Number(loc.lat), lon: Number(loc.lon), u: Object.assign({}, loc.postes || {}) }; }
         else if (loc) { pointLocal(f, loc, false, false); return; } }
-      if (!p) { f.querySelector(".pav-ed").innerHTML = '<h3>Îlot ' + esc(c) + '</h3><p class="sous">Introuvable dans le référentiel publié.</p><div class="act"><button type="button" class="non">Fermer</button></div>'; f.querySelector(".non").onclick = function () { f.remove(); }; return; }
+      /* Introuvable partout (déjà retiré du serveur) mais encore affiché ici : on propose de l'oublier sur ce téléphone. */
+      if (!p) { f.querySelector(".pav-ed").innerHTML = '<h3>Îlot ' + esc(c) + '</h3><p class="sous">Il n\'est plus dans la liste publiée : il a été retiré du serveur.</p><div class="act"><button type="button" class="non">Fermer</button><button type="button" class="conf">Le retirer de ce téléphone</button></div>';
+        f.querySelector(".non").onclick = function () { f.remove(); };
+        f.querySelector(".conf").onclick = function () { oublierLocal(c); f.querySelector(".pav-ed").innerHTML = '<h3>Îlot ' + esc(c) + ' retiré</h3><p class="sous">Il n\'apparaît plus sur ce téléphone.</p><div class="act"><button type="button" class="ok">Fermer</button></div>'; f.querySelector(".ok").onclick = function () { f.remove(); }; };
+        return; }
       formulaire(f, p);
     });
   }
@@ -165,6 +169,7 @@ try { var a = JSON.parse(lire("pav-admin") || "null"); return !!(a && a.admin &&
     try { return vignettes.filter(function (v) { return v.site_code === code && !v.envoye; }).map(function (v) { return v.uuid; }); } catch (e) { return []; }
   }
   function oublierLocal(code) {
+    try { if (typeof window.pavRetire === "function") window.pavRetire(code); } catch (e) {}
     var att = photosEnAttente(code);
     try { if (att.length && typeof supprimerPhotos === "function") supprimerPhotos(att); } catch (e) {}
     try { var i = SITES.findIndex(function (s) { return s.code === code; }); if (i >= 0) SITES.splice(i, 1); } catch (e) {}
@@ -194,7 +199,7 @@ try { var a = JSON.parse(lire("pav-admin") || "null"); return !!(a && a.admin &&
         ENVOI = true; box.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
         appeler("retirer", { site_code: s.code }).then(function () { return "retiré de la tournée"; }, function (er) {
           var m = String(er && er.message || "");
-          if (/introuvable|déjà retiré/i.test(m)) return "inconnu du serveur : oublié par ce téléphone";
+          if (/introuvable|déjà retiré|supprimé depuis la console/i.test(m)) return "déjà retiré du serveur : oublié par ce téléphone";
           throw er;
         }).then(function (quoi) {
           oublierLocal(s.code);
@@ -274,7 +279,13 @@ try { var a = JSON.parse(lire("pav-admin") || "null"); return !!(a && a.admin &&
       ENVOI = true;
       box.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
       dire("Retrait en cours…");
-      appeler("retirer", { site_code: p.code }).then(function () {
+      var rb = box.querySelector('.retrait [data-r="oui"]'); if (rb) rb.textContent = "Retrait en cours…";
+      /* Déjà retiré (autre essai, autre téléphone, console) : le serveur ne le trouve plus actif.
+         C'est le résultat voulu : on l'oublie ici aussi au lieu d'afficher une erreur. */
+      appeler("retirer", { site_code: p.code }).catch(function (er) {
+        if (/introuvable|déjà retiré|supprimé depuis la console/i.test(String(er && er.message || ""))) return null;
+        throw er;
+      }).then(function () {
         oublierLocal(p.code);
         box.innerHTML = '<h3>Point ' + esc(p.code) + ' retiré</h3><p class="sous">' + esc(p.nom) + '</p>'
           + '<p>Il n\'apparaît plus sur ce téléphone. La météo et les autres téléphones suivront à la prochaine publication (15 min au plus).</p>'
@@ -282,6 +293,10 @@ try { var a = JSON.parse(lire("pav-admin") || "null"); return !!(a && a.admin &&
         box.querySelector(".ok").onclick = function () { f.remove(); };
       }).catch(function (er) {
         dire(er.message || "Retrait impossible.", "err");
+        /* Message aussi à côté du bouton « Oui, retirer » (celui du haut peut être hors de l'écran). */
+        var r = box.querySelector(".retrait");
+        if (r) { var m = r.querySelector(".msg-r") || r.appendChild(Object.assign(document.createElement("p"), { className: "msg err msg-r" })); m.textContent = er.message || "Retrait impossible."; m.scrollIntoView({ block: "nearest" }); }
+        if (rb) rb.textContent = "Oui, retirer";
         box.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
       }).then(function () { ENVOI = false; });
     }
