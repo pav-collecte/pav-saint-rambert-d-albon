@@ -996,6 +996,9 @@ async function chargerReferentiel() {
 /* La configuration arrive après le premier rendu : on réapplique ce qui en
    dépend plutôt que de retarder l'ouverture de la page. */
 function appliquerConfig() {
+  // Couleur du pourtour (barres du téléphone et de la fenêtre) : réglable par commune depuis la console.
+  { const m = document.querySelector('meta[name="theme-color"]'), cc = CONF.apparence && CONF.apparence.couleurCadre;
+    if (m) m.content = /^#[0-9a-f]{6}$/i.test(cc || "") ? cc : "#E8B000"; }
   ENDPOINT = (CONF.depot && CONF.depot.endpoint) || null;
   RAYON_M = (CONF.terrain && CONF.terrain.rayonM) || 100;
   PRECISION_MAX_M = (CONF.terrain && CONF.terrain.precisionMaxM) || 30;
