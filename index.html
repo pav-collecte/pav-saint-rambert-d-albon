@@ -524,6 +524,7 @@ et « Envoyer » juste dessous, sous le même pouce. */
   .av-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .av-liste > li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
   .av-liste > li.ouvert { border-color: var(--ok); border-width: 1.5px; }
+  .av-liste > li { scroll-margin-top: 90px; } /* sous l'en-tête fixe quand la fiche s'ouvre */
   .av-liste > li > button {
   appearance: none; cursor: pointer; width: 100%; min-height: 48px; border: 0; background: transparent;
   display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
@@ -541,6 +542,22 @@ et « Envoyer » juste dessous, sous le même pouce. */
   .av-ok { appearance: none; cursor: pointer; min-height: 54px; border: 0; border-radius: 12px; background: var(--ok); color: #fff; font: 600 1.05rem var(--font-ui); margin-top: 4px; }
   .av-ko { appearance: none; cursor: pointer; min-height: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: 500 .95rem var(--font-ui); }
   .av-ok:disabled, .av-ko:disabled { opacity: .5; }
+  /* Arrivée devant un point à vérifier (administrateur) : proposition d'ouvrir sa fiche. */
+  /* Au centre de l'écran, le reste assombri : impossible de la manquer en arrivant devant le point. */
+  .av-prop { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 28px); z-index: 60; max-width: 440px;
+    background: var(--surface); border: 3px solid var(--ok); border-radius: 18px; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); animation: avProp .35s ease-out; }
+  .av-prop p { font-size: 1.05rem !important; line-height: 1.4; }
+  .av-prop .av-pb button { padding-block: 14px; font-size: 1.05rem; }
+  @keyframes avProp { from { transform: translate(-50%, -46%) scale(.94); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+  .av-prop[hidden] { display: none; }
+  #av-voile { position: fixed; inset: 0; z-index: 59; background: rgba(0,0,0,.45); }
+  #av-voile[hidden] { display: none; }
+  .av-prop p { margin: 0; font-size: .95rem; color: var(--ink); }
+  .av-prop .av-pb { display: flex; gap: 8px; }
+  .av-prop .av-pb button { flex: 1; margin: 0; }
+  .av-prop label { display: flex; gap: 8px; align-items: center; font-size: .82rem; color: var(--muted); }
+  .av-prop label input { width: 18px; height: 18px; flex: none; }
   .av-m { margin: 0; font-size: .88rem; color: var(--warn); min-height: 1.2em; }
 /* ── signal « plein » : bandeau après la photo, puces dans la loupe ──────── */
 .plein-b { position: fixed; z-index: 2147483000; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); max-width: 26rem; margin: 0 auto; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45), 0 6px 24px rgba(0,0,0,.28); overflow: hidden; background: var(--surface); border: 2px solid var(--ok); border-radius: 14px; padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 9px; }
@@ -619,6 +636,11 @@ fois confirmés sur place par un agent. Masqué quand il n'y en a pas. -->
 <div class="averif" id="averif" hidden>
 <button type="button" class="av-tg" id="averif-tg" aria-expanded="true"><div class="av-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><path d="m9 10 2 2 4-4"/></svg><span id="averif-t"></span><span class="av-ch" id="averif-ch"></span></div></button>
 <p class="av-s" id="averif-s"></p>
+<div class="av-prop" id="averif-prop" hidden role="status">
+<p id="averif-prop-t"></p>
+<div class="av-pb"><button type="button" class="av-ok" id="averif-prop-ok">Ouvrir la fiche</button><button type="button" class="av-ko" id="averif-prop-non">Plus tard</button></div>
+<label><input type="checkbox" id="averif-prop-auto"> Ouvrir directement la fiche quand j'arrive devant un point à vérifier</label>
+</div>
 <ul class="av-liste" id="averif-l"></ul>
 <p class="av-plus" id="averif-plus" hidden></p>
 <button type="button" class="av-tout" id="averif-tout" hidden></button>
@@ -1600,6 +1622,10 @@ function arriveeSurPoint(site) {
   /* Carte hors de l'écran (liste ou bandeau déroulés) : on la ramène en vue. */
   if (p) { const r = p.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight - 80) p.scrollIntoView({ behavior: "smooth", block: "center" }); }
   try { if (navigator.vibrate) navigator.vibrate([90, 70, 90, 70, 220]); } catch {}
+  carillon();
+}
+/* Le « ding dong » d'arrivée sur un point (aussi joué quand un point à vérifier est proposé). */
+function carillon() {
   try {
     if (!AUDIO || document.visibilityState !== "visible") return;
     const t = AUDIO.currentTime + 0.02;
@@ -2161,6 +2187,7 @@ function poserCode(v) {
   if (l) l.textContent = CODE ? "Code ••••" + CODE.slice(-2) : "Code d'accès";
   // Nouveau code : son rôle est redemandé (différé : la fonction est définie plus bas).
   setTimeout(() => { try { verifierRole(); } catch {} }, 0);
+  setTimeout(() => { try { iosEcranAccueil(); } catch {} }, 0);
 }
 /* Le code gardé sur le téléphone doit être celui de CETTE commune (il porte son préfixe,
    ex. ANDE-…). Sinon — préfixe changé, ou code d'une autre commune resté en mémoire —
@@ -2456,6 +2483,22 @@ lireCodeAdresse();
    le navigateur ne recharge pas la page, seul le « # » change. */
 addEventListener("hashchange", lireCodeAdresse);
 poserCode(CODE);
+/* iPhone : l'appli posée sur l'écran d'accueil a son propre stockage et ne retrouve pas le code
+   lu dans le navigateur. Safari reprend l'adresse affichée quand il n'y a pas de manifeste :
+   on remet donc « #code=… » dans l'adresse et on retire le manifeste, pour que l'icône
+   ouvre l'appli déjà connectée. Ailleurs (Android, ordinateur), rien ne change. */
+const iosEcranAccueil = () => {
+  try {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!ios || navigator.standalone === true || !CODE) return;
+    const m = document.querySelector('link[rel="manifest"]'); if (m) m.remove();
+    const u = new URL(location.href), h = new URLSearchParams(u.hash.replace(/^#/, ""));
+    if (h.get("code") === CODE) return;
+    h.set("code", CODE);
+    history.replaceState(null, "", u.pathname + u.search + "#" + h.toString());
+  } catch {}
+};
+iosEcranAccueil();
 
 /* ── démarrage ─────────────────────────────────────────────────────────── */
 /* Le mode démo n'existe que pour un appareil SANS géolocalisation utilisable.
@@ -2738,19 +2781,63 @@ function formulaireAVerifier(s) {
       + `<button type="button" data-plus="${esc(f)}" aria-label="Un conteneur ${esc(nomFlux(f))} de plus">+</button></div>`).join("")
     + `<button type="button" class="av-ok" data-valider="${esc(s.code)}">Valider ce point ici</button>`
     + `<button type="button" class="av-ko" data-absent="${esc(s.code)}">Ce point n'existe pas</button>`
-    + `<p class="av-m" id="av-m" role="status"></p></div>`;
+    + `<p class="av-m" id="av-m" role="status"></p>`
+    + `<label class="av-pos" style="font-size:.82rem;color:var(--muted)"><input type="checkbox" id="av-auto"${AV_AUTO === "ouvrir" ? " checked" : ""}> Ouvrir directement la fiche quand j'arrive devant un point à vérifier (sinon, l'appli le propose)</label></div>`;
 }
 
 /* Appelée à chaque rendu (donc à chaque position GPS) : tant qu'un point est
 ouvert, seule la distance change — sinon les compteurs saisis seraient
 remis à zéro à chaque mouvement du téléphone. */
 var AV_MAX = 25, AV_REPLIE = null;
+/* Arrivée devant un point à vérifier, en mode administrateur : le GPS le
+   reconnaît, l'appli propose d'ouvrir sa fiche (nom, position, conteneurs) pour
+   le valider ou le corriger sur place. Une seule fois par point et par
+   ouverture de l'appli : « Plus tard » ne la fait pas revenir à chaque pas.
+   Réglage gardé sur le téléphone : « proposer » (défaut) ou « ouvrir » directement. */
+let AV_AUTO = "proposer";
+try { if (localStorage.getItem("pav-averif-auto") === "ouvrir") AV_AUTO = "ouvrir"; } catch {}
+let AV_PROP = null; // point proposé en ce moment
+const AV_VUS = new Set();
+try { JSON.parse(sessionStorage.getItem("pav-averif-vus") || "[]").forEach(c => AV_VUS.add(c)); } catch {}
+const avVu = code => { AV_VUS.add(code); try { sessionStorage.setItem("pav-averif-vus", JSON.stringify([...AV_VUS])); } catch {} };
+function avOuvrir(code) {
+  avVu(code); AV_PROP = null; averifOuvert = code;
+  rendreAVerifier(true);
+  const li = document.querySelector("#averif-l li.ouvert") || $("averif");
+  try { li.scrollIntoView({ behavior: "smooth", block: "start" }); } catch {}
+}
+function avProposer(ici) {
+  const box = $("averif-prop"); if (!box) return;
+  /* Sortie du bloc des points à vérifier : posée sur la page, elle s'affiche au centre, fond assombri, sans être rognée. */
+  if (box.parentNode !== document.body) {
+    document.body.appendChild(box);
+    /* Fond assombri derrière la proposition, affiché et masqué avec elle. */
+    const v = document.createElement("div"); v.id = "av-voile"; v.hidden = box.hidden; document.body.insertBefore(v, box);
+    new MutationObserver(() => { v.hidden = box.hidden; }).observe(box, { attributes: true, attributeFilter: ["hidden"] });
+  }
+  /* Rien à proposer : pas de point ici, une fiche déjà ouverte, un envoi en cours,
+     ou ce point déjà proposé (ou ouvert) depuis l'ouverture de l'appli. */
+  if (!ici || averifOuvert || averifEnvoi || (AV_VUS.has(ici.code) && AV_PROP !== ici.code)) {
+    if (!ici || AV_PROP !== (ici && ici.code)) { box.hidden = true; AV_PROP = null; }
+    return;
+  }
+  /* Ouverture directe : différée, pour ne pas relancer le rendu en plein rendu. */
+  if (AV_AUTO === "ouvrir") { avVu(ici.code); box.hidden = true; carillon(); const c = ici.code; setTimeout(() => { if (!averifOuvert && A_VERIFIER.some(x => x.code === c)) avOuvrir(c); }, 0); return; }
+  if (AV_PROP !== ici.code) {
+    AV_PROP = ici.code; avVu(ici.code);
+    $("averif-prop-t").innerHTML = `Tu es devant <b>${esc(ici.nom)}</b>, point pas encore validé. Ouvrir sa fiche pour le vérifier et mettre à jour ses caractéristiques ?`;
+    $("averif-prop-auto").checked = false;
+    try { navigator.vibrate && navigator.vibrate([90, 70, 90, 70, 220]); } catch {}
+    carillon();
+  }
+  box.hidden = false;
+}
 try { const v = localStorage.getItem("pav-averif-replie"); if (v) AV_REPLIE = v === "1"; } catch {}
 function rendreAVerifier(force) {
   const box = $("averif"); if (!box) return;
   const visibles = estAdmin() ? A_VERIFIER.length : 0; // réservé aux administrateurs terrain
   box.hidden = !visibles;
-  if (!visibles) return;
+  if (!visibles) { AV_PROP = null; const pr = $("averif-prop"); if (pr) pr.hidden = true; return; }
   /* Replié par défaut quand la liste est longue (grande ville) : seul le point
      où l'on se trouve reste affiché. */
   const replie = AV_REPLIE === null ? A_VERIFIER.length > 8 : AV_REPLIE;
@@ -2759,6 +2846,7 @@ function rendreAVerifier(force) {
   const tri = A_VERIFIER.map(s => ({ s, d: position ? Math.round(distance(position, s)) : null }))
     .sort((a, b) => (a.d === null ? 1e9 : a.d) - (b.d === null ? 1e9 : b.d));
   const ici = tri[0] && tri[0].d !== null && tri[0].d <= RAYON_M ? tri[0].s : null;
+  avProposer(ici);
   const n = A_VERIFIER.length;
   let liste = replie ? tri.filter(x => (ici && x.s === ici) || x.s.code === averifOuvert) : tri.slice(0, AV_MAX);
   if (!replie && averifOuvert && !liste.some(x => x.s.code === averifOuvert)) liste = liste.concat(tri.filter(x => x.s.code === averifOuvert));
@@ -2848,6 +2936,19 @@ async function envoyerTerrain(code, action) {
   }
 }
 
+$("averif-prop-ok").addEventListener("click", () => {
+  if (!AV_PROP) return;
+  if ($("averif-prop-auto").checked) { AV_AUTO = "ouvrir"; try { localStorage.setItem("pav-averif-auto", "ouvrir"); } catch {} }
+  avOuvrir(AV_PROP);
+});
+$("averif-prop-non").addEventListener("click", () => {
+  AV_PROP = null; $("averif-prop").hidden = true;
+});
+$("averif-l").addEventListener("change", e => {
+  if (e.target.id !== "av-auto") return;
+  AV_AUTO = e.target.checked ? "ouvrir" : "proposer";
+  try { localStorage.setItem("pav-averif-auto", AV_AUTO); } catch {}
+});
 $("averif-tg").addEventListener("click", () => {
   const n = A_VERIFIER.length;
   const actuel = AV_REPLIE === null ? n > 8 : AV_REPLIE;
