@@ -1,7 +1,7 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-12-01T11:04:04Z",
+ "maj": "2026-12-02T10:53:28Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
  "referentiel": [
   {
@@ -1107,6 +1107,26 @@
    "cause": "incivilite",
    "confiance": 0.6,
    "texte": "Deux colonnes semi-enterrées grises à tambour inox, fermées, rien posé dessus ; au pied, entre les deux, une cagette en bois, un plateau en carton et un seau, plus quelques petits détritus épars. Le flux exact de la seconde colonne n'est pas identifiable (même aspect gris), et l'intérieur n'est pas visible. [agent : sale]",
+   "personneVisible": false,
+   "plaqueLisible": false,
+   "agent": "sale"
+  },
+  {
+   "uuid": "3d50ab4b-52bf-4417-a16d-03ed3438c1bb",
+   "ts": "2026-12-02T10:52:39.794Z",
+   "site": "SRAL-22",
+   "flux": "ordures_menageres",
+   "photo": "1YE4SdlcmUoH3Ai5KYN8EWH8WzBxS4Njd",
+   "inaccessible": false,
+   "vues": 2,
+   "dessus": 0,
+   "bloquees": 0,
+   "pleines": 0,
+   "depotSol": true,
+   "sacs": 7,
+   "cause": "indetermine",
+   "confiance": 0.55,
+   "texte": "Deux colonnes semi-enterrées à dôme gris (flux présumé ordures ménagères) sont visibles, sans déchet posé dessus ni visible dans l'ouverture. Au pied : environ 5 sacs noirs ou sacs papier, plus un carton et un sac papier à droite, avec quelques détritus épars. [agent : sale]",
    "personneVisible": false,
    "plaqueLisible": false,
    "agent": "sale"
