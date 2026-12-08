@@ -33,7 +33,7 @@
     + ".pav-avis-tab.discret .ic{font-size:19px}"
     + ".pav-avis-tab{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}"
     + ".pav-avis-tab{transition:padding .5s ease,font-size .5s ease,opacity .5s ease}"
-    + ".pav-avis-tab.mini{padding:12px 7px;font-size:0;letter-spacing:0;border-radius:12px 0 0 12px;opacity:.85}.pav-avis-tab.mini .ic{font-size:20px;margin:0}"
+    + ".pav-avis-tab.mini{padding:12px 7px;font-size:0;letter-spacing:0;border-radius:12px 0 0 12px;opacity:.85}.pav-avis-tab.mini .ic{font-size:20px;margin:0}.pav-avis-tab.mini .lb{display:none}"
     + ".pav-avis-tab.glisse{opacity:.7;transition:none;animation:none}"
     + ".pav-avis .reduire{display:block;margin:10px auto 0;background:none;border:0;color:#5d6a66;font:13px system-ui,sans-serif;text-decoration:underline;cursor:pointer}"
     + "@keyframes pavAvisPulse{0%,100%{box-shadow:-4px 4px 18px rgba(0,0,0,.28)}50%{box-shadow:-4px 4px 18px rgba(0,0,0,.28),0 0 0 10px rgba(224,138,0,.28)}}"
@@ -61,15 +61,42 @@
     + ".pav-aide-b{padding:9px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap;font-size:.92rem;line-height:1.4}"
     + ".pav-aide-b.ia{background:#EEF3EF;color:#1A1F1C;align-self:flex-start;border-bottom-left-radius:4px}"
     + ".pav-aide-b.moi{background:#1F3A2E;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}"
-    + ".pav-aide-b.attente{opacity:.6}";
+    + ".pav-aide-b.attente{opacity:.6}"
+    + ".pav-astuce{position:fixed;right:62px;top:50%;transform:translateY(-50%);z-index:46;background:#fff;color:#1A1F1C;border:2px solid #1F3A2E;border-radius:14px;"
+    + "padding:12px 14px 10px;width:min(300px,calc(100vw - 84px));font:15px/1.4 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.22);transition:opacity .4s}"
+    + ".pav-astuce:after{content:'';position:absolute;right:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:0;border-left-color:#1F3A2E}"
+    + ".pav-astuce b{display:block;font-size:13px;color:#1F6B3A;letter-spacing:.02em;margin-bottom:3px}"
+    + ".pav-astuce .ac{display:flex;gap:6px;align-items:center;margin-top:9px;flex-wrap:wrap}"
+    + ".pav-astuce .ac button{border:1px solid #D8DCD7;background:#fff;border-radius:9px;padding:6px 10px;font:600 13px system-ui,sans-serif;cursor:pointer;color:#1A1F1C}"
+    + ".pav-astuce .ac .ok{background:#1F3A2E;color:#fff;border-color:#1F3A2E}"
+    + ".pav-astuce .ac .stop{border:0;background:none;color:#5d6a66;font-weight:400;text-decoration:underline;padding:6px 2px;margin-left:auto}"
+    + ".pav-astuces-l{margin:4px 0 0;padding:0;list-style:none;max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:8px}"
+    + ".pav-astuces-l li{background:#F4F7F4;border-radius:10px;padding:9px 11px;font-size:.92rem;line-height:1.4}";
   document.head.appendChild(css);
 
   var tab = document.createElement("button");
   tab.type = "button"; tab.className = "pav-avis-tab" + (dejaEnvoye ? " discret" : "");
-  tab.innerHTML = '<span class="ic" aria-hidden="true">💡</span>' + (dejaEnvoye ? "Votre avis" : "Donnez votre avis");
+  tab.innerHTML = '<span class="ic" aria-hidden="true">💡</span><span class="lb">' + (dejaEnvoye ? "Votre avis" : "Donnez votre avis") + '</span>';
   tab.setAttribute("aria-label", "Donner votre avis ou une idée");
   tab.title = "Glisser vers le haut ou le bas pour déplacer · vers la droite pour réduire";
   document.body.appendChild(tab);
+  /* Applis qui ont aussi l'aide (chatbot limité à l'appli) : tournée et agenda. */
+  var AIDE = {
+    collecte: { titre: "Aide sur l'application", intro: "Posez votre question sur la tournée : photos, GPS, code d'accès, envoi…",
+      exemple: "Ex. : mes photos restent en attente, que faire ?", bonjour: "Bonjour ! Je réponds uniquement aux questions sur l'application de tournée. Que se passe-t-il ?",
+      code: "pav-code", app: "collecte" },
+    agenda: { titre: "Aide sur l'agenda", intro: "Posez votre question sur l'agenda : créer ou modifier un événement, salles, abonnement Google ou Outlook, installation, code d'accès…",
+      exemple: "Ex. : comment ajouter l'agenda à mon Google Agenda ?", bonjour: "Bonjour ! Je réponds uniquement aux questions sur l'agenda de la mairie. Que voulez-vous faire ?",
+      code: "pav-agenda-code", app: "agenda" },
+    salles: { titre: "Aide sur les salles", intro: "Posez votre question sur l'appli Salles : réserver, séance répétée, option, conflit, ajouter une salle, code d'accès…",
+      exemple: "Ex. : comment réserver une salle toutes les semaines ?", bonjour: "Bonjour ! Je réponds uniquement aux questions sur l'appli de gestion des salles. Que voulez-vous faire ?",
+      code: "pav-salles-code", app: "salles" }
+  };
+  var AVEC_AIDE = !!AIDE[PAGE] && !VIA_ENCART;
+  if ((PAGE === "agenda" || PAGE === "salles") && !VIA_ENCART) {
+    tab.innerHTML = '<span class="ic" aria-hidden="true">💡</span><span class="lb">Aide et avis</span>';
+    tab.setAttribute("aria-label", PAGE === "salles" ? "Aide sur les salles, ou donner votre avis" : "Aide sur l'agenda, ou donner votre avis");
+  }
   /* Appli de tournée : l'onglet n'apparaît qu'une fois l'agent rodé, après un certain nombre de
      photos envoyées (config.json : avis.apresEnvois, 10 par défaut ; 0 = tout de suite). */
   var CACHE = false;
@@ -78,9 +105,91 @@
     try { var cfgA = JSON.parse(lire("pav-config") || "null"); var vA = cfgA && cfgA.avis && Number(cfgA.avis.apresEnvois); if (vA >= 0 && isFinite(vA)) seuilAvis = vA; } catch (e) {}
     CACHE = (Number(lire("pav-envois-total")) || 0) < seuilAvis;
     /* L'onglet sert aussi d'aide (chatbot limité à l'appli) : toujours visible en tournée. */
-    tab.innerHTML = '<span class="ic" aria-hidden="true">💡</span>' + (CACHE ? "Besoin d'aide ?" : "Aide et avis");
+    tab.innerHTML = '<span class="ic" aria-hidden="true">💡</span><span class="lb">' + (CACHE ? "Besoin d'aide ?" : "Aide et avis") + '</span>';
     tab.setAttribute("aria-label", CACHE ? "Aide sur l'application" : "Aide sur l'application, ou donner votre avis");
   }
+  /* ── Astuces : une astuce à l'ouverture de l'appli (au plus toutes les 4 h), à côté de
+     l'onglet 💡, avec « Astuce suivante » et « Ne plus afficher ». Toutes les astuces restent
+     consultables depuis l'onglet (« 💡 Toutes les astuces »), même après « Ne plus afficher ». */
+  var ASTUCES = {
+    collecte: [
+      "Photographie chaque point, même quand tout va bien : un point « rien à signaler » est une information utile pour la mairie.",
+      "Pas de réseau ? Continue ta tournée : les photos restent sur le téléphone. Appuie sur « Envoyer », elles partiront toutes seules dès que tu captes (le bandeau rouge te prévient).",
+      "Rien ne part tant que tu n'as pas appuyé sur « Envoyer » : avant, tu peux revoir chaque photo sous son point et la supprimer si elle est ratée.",
+      "Après chaque photo, une fenêtre te propose de signaler un conteneur plein, un dépôt au sol ou un îlot propre : ton œil voit ce que la photo ne montre pas toujours.",
+      "En haut de l'écran, « Points à relever en priorité » liste les points sans photo depuis plusieurs jours : appuie sur l'un d'eux pour le choisir.",
+      "Le GPS choisit le point le plus proche. Si tu n'es pas tout près, appuie sur le bon point dans la liste « Points de collecte » pour le choisir à la main.",
+      "Envoi parti trop vite ? Le jour même, « Annuler le dernier envoi » remet les photos sur leurs points, en attente : tu corriges, puis tu renvoies.",
+      "Une photo prise avec l'appareil photo du téléphone ? « Importer depuis la galerie », en bas de l'écran, la rattache au bon point.",
+      "Ajoute l'appli à l'écran d'accueil (menu du navigateur → « Installer » ou « Ajouter à l'écran d'accueil ») : elle s'ouvre en plein écran, même sans réseau.",
+      "« Voir la météo » montre l'état de tous les points de la commune, tel que les habitants le voient.",
+      "Une question sur l'appli ? Touche l'onglet 💡 puis « Obtenir de l'aide » : l'assistant répond en quelques secondes.",
+      "L'onglet 💡 te gêne ? Fais-le glisser vers le haut ou le bas, ou vers la droite pour le réduire en petite ampoule."
+    ],
+    agenda: [
+      "Ajoute l'agenda à ton Google Agenda ou à Outlook (menu → Abonnement) : les événements de la mairie apparaissent avec les tiens.",
+      "Un événement peut être privé (cadenas) : seuls toi et les personnes invitées le voient.",
+      "Joins un document à un événement (image, PDF, Word) : tout le monde a la convocation ou le plan sous la main.",
+      "Ajoute un lien à un événement (visio, document en ligne) : il devient cliquable pour tous.",
+      "Fond blanc ou fond noir ? Choisis l'apparence dans le menu, elle est gardée sur ton appareil.",
+      "Pour ouvrir l'agenda sur un autre appareil, menu → Mon code : scanne le QR code, il s'ouvre déjà connecté.",
+      "Une question sur l'agenda ? Touche l'onglet 💡 puis « Obtenir de l'aide »."
+    ],
+    salles: [
+      "Touche une case vide du planning pour réserver directement cette salle à cette heure.",
+      "Une association vient chaque semaine ? Choisis « Chaque semaine » ou « Toutes les deux semaines » : une seule réservation pour toute la saison.",
+      "Une séance annulée dans une série (vacances, Téléthon) ? Ouvre-la et touche « Retirer le … » : le reste de la série est gardé.",
+      "Date posée mais dossier pas encore rendu ? Coche « Option » : la salle est bloquée, la réservation apparaît en pointillés.",
+      "Trop de colonnes ? Touche le nom d'une salle en haut du planning pour la masquer.",
+      "L'appli refuse les doubles réservations : si la salle est déjà prise, elle te dit par qui et à quelle heure."
+    ]
+  };
+  var LISTE_ASTUCES = ASTUCES[PAGE] || null;
+  var CLE_AST = "pav-astuce-" + PAGE, CLE_AST_OFF = "pav-astuces-off-" + PAGE, CLE_AST_VU = "pav-astuce-vu-" + PAGE;
+  var astuceMontree = false;
+  function montrerAstuce(i) {
+    var anc = document.querySelector(".pav-astuce"); if (anc) anc.remove();
+    var n = LISTE_ASTUCES.length; i = ((i % n) + n) % n; ecrire(CLE_AST, String(i));
+    var b = document.createElement("div"); b.className = "pav-astuce"; b.setAttribute("role", "status");
+    b.innerHTML = "<b>💡 ASTUCE " + (i + 1) + "/" + n + "</b><span></span>"
+      + '<div class="ac"><button type="button" class="ok">OK</button><button type="button" class="suiv">Suivante ›</button><button type="button" class="stop">Ne plus afficher</button></div>';
+    b.querySelector("span").textContent = LISTE_ASTUCES[i];
+    if (tab.style.top) b.style.top = tab.style.top; if (tab.classList.contains("mini")) b.style.right = "44px";
+    document.body.appendChild(b);
+    var fermer = function () { b.style.opacity = "0"; setTimeout(function () { b.remove(); }, 400); };
+    b.querySelector(".ok").addEventListener("click", function () { ecrire(CLE_AST, String(i + 1)); fermer(); });
+    b.querySelector(".suiv").addEventListener("click", function () { montrerAstuce(i + 1); });
+    b.querySelector(".stop").addEventListener("click", function () { ecrire(CLE_AST_OFF, "1"); fermer(); });
+    tab.addEventListener("click", fermer, { once: true });
+  }
+  function toutesAstuces() {
+    var fond = document.createElement("div"); fond.className = "pav-avis-fond";
+    fond.innerHTML = '<div class="pav-avis" role="dialog" aria-modal="true"><h3>💡 Les astuces</h3><ul class="pav-astuces-l"></ul>'
+      + '<div class="act"><button type="button" class="non bascule"></button><button type="button" class="ok">Fermer</button></div></div>';
+    var ul = fond.querySelector("ul");
+    LISTE_ASTUCES.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    var bs = fond.querySelector(".bascule");
+    var maj = function () { bs.textContent = lire(CLE_AST_OFF) === "1" ? "Réafficher à l'ouverture" : "Ne plus afficher à l'ouverture"; };
+    maj();
+    bs.addEventListener("click", function () { ecrire(CLE_AST_OFF, lire(CLE_AST_OFF) === "1" ? "0" : "1"); maj(); });
+    document.body.appendChild(fond);
+    fond.addEventListener("click", function (e) { if (e.target === fond || e.target.classList.contains("ok")) fond.remove(); });
+  }
+  if (LISTE_ASTUCES && !VIA_ENCART && lire(CLE_AST_OFF) !== "1" && !(Number(lire(CLE_AST_VU)) > Date.now() - 4 * 3600e3)) {
+    astuceMontree = true;
+    /* On attend que rien ne soit ouvert par-dessus (saisie du code, fenêtre « plein »…), 2 min au plus. */
+    var essais = 0;
+    var tenter = function () {
+      var occupe = document.querySelector(".pav-avis-fond") || Array.prototype.some.call(document.querySelectorAll('.sheet, [aria-modal="true"], .plein-b'), function (x) {
+        return !x.hidden && !x.closest("[hidden]") && x.offsetParent !== null;
+      });
+      if (occupe) { if (++essais < 60) setTimeout(tenter, 2000); return; }
+      ecrire(CLE_AST_VU, String(Date.now()));
+      montrerAstuce(Number(lire(CLE_AST)) || 0);
+    };
+    setTimeout(tenter, 1800);
+  }
+
   /* L'onglet se déplace (glisser vers le haut / le bas) et se réduit (glisser vers la droite ;
      vers la gauche pour l'agrandir). Position et taille sont mémorisées sur l'appareil. */
   var CLE_POS = "pav-avis-pos", CLE_MINI = "pav-avis-mini";
@@ -113,7 +222,7 @@
 
   /* Bulle d'invitation : au plus une fois par jour, jamais après un envoi récent. */
   var CLE_BULLE = "pav-avis-bulle";
-  if (!CACHE && !VIA_ENCART && !dejaEnvoye && !(Number(lire(CLE_BULLE)) > Date.now() - 864e5)) {
+  if (!astuceMontree && !CACHE && !VIA_ENCART && !dejaEnvoye && !(Number(lire(CLE_BULLE)) > Date.now() - 864e5)) {
     setTimeout(function () {
       if (document.querySelector(".pav-avis-fond")) return;
       var b = document.createElement("div"); b.className = "pav-avis-bulle"; b.setAttribute("role", "status");
@@ -130,6 +239,8 @@
   var CRIT = {
     collecte: [["simplicite", "Simplicité d'utilisation"], ["fiabilite", "Fiabilité (photos bien envoyées, pas de bug)"], ["rapidite", "Rapidité (temps passé par point)"]],
     console: [["simplicite", "Simplicité d'utilisation"], ["fiabilite", "Fiabilité"]],
+    agenda: [["simplicite", "Simplicité d'utilisation"], ["utilite", "Utilité au quotidien (gain de temps, moins d'oublis)"], ["fiabilite", "Fiabilité (événements à jour, synchronisation)"]],
+    salles: [["simplicite", "Simplicité d'utilisation"], ["utilite", "Utilité (planning clair, moins de doubles réservations)"], ["fiabilite", "Fiabilité"]],
     defaut: [["clarte", "Clarté de la page"], ["utilite", "Utilité"], ["justesse", "Justesse (les notes correspondent à ce qu'on voit sur place)"]]
   };
   /* Premier critère : l'appréciation globale du système, notée avec des cœurs. */
@@ -139,7 +250,7 @@
     var fond = document.createElement("div"); fond.className = "pav-avis-fond";
     fond.innerHTML = '<form class="pav-avis" role="dialog" aria-modal="true" aria-labelledby="pav-avis-t">'
       + '<h3 id="pav-avis-t">Votre avis nous aide</h3>'
-      + '<p>' + ({ collecte: "L'application de relevé est-elle simple à utiliser ?", encart: "L'encart sur le site de la commune est-il clair et utile ?", integrer: "Ces explications pour intégrer l'encart sont-elles simples à suivre ?", console: "La console est-elle simple à utiliser ?" }[PAGE] || "Cette page est-elle claire et utile ?") + '</p>'
+      + '<p>' + ({ collecte: "L'application de relevé est-elle simple à utiliser ?", agenda: "L'agenda de la mairie est-il simple et utile ?", salles: "L'appli de gestion des salles est-elle simple et utile ?", encart: "L'encart sur le site de la commune est-il clair et utile ?", integrer: "Ces explications pour intégrer l'encart sont-elles simples à suivre ?", console: "La console est-elle simple à utiliser ?" }[PAGE] || "Cette page est-elle claire et utile ?") + '</p>'
       + CRITERES.map(function (c) {
         return '<label>' + c[1] + '</label><div class="etoiles' + (c[2] ? ' coeurs' : '') + '" role="radiogroup" data-c="' + c[0] + '" aria-label="' + c[1] + ' : note de 1 à 5">'
           + [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-n="' + i + '" role="radio" aria-checked="false" aria-label="' + i + ' sur 5">' + (c[2] ? '♥' : '★') + '</button>'; }).join("") + '</div>';
@@ -179,7 +290,7 @@
         .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
         .then(function (j) {
           if (!j.ok) throw new Error(j.motif || "Envoi impossible pour le moment.");
-          ecrire(CLE, String(Date.now())); tab.classList.add("discret"); tab.innerHTML = '<span class="ic" aria-hidden="true">💡</span>Votre avis';
+          ecrire(CLE, String(Date.now())); tab.classList.add("discret"); tab.innerHTML = '<span class="ic" aria-hidden="true">💡</span><span class="lb">Votre avis</span>';
           f.innerHTML = '<h3>Merci !</h3><p>Votre avis a bien été transmis à l\'équipe du projet.</p><div class="act"><button type="button" class="ok">Fermer</button></div>';
           f.querySelector(".ok").addEventListener("click", fermer); notes = {};
         })
@@ -189,15 +300,16 @@
   }
   /* Tournée : un appui ouvre l'aide ; une fois l'agent rodé, un choix « Aide » / « Donner mon avis ». */
   tab.addEventListener("click", function () {
-    if (PAGE !== "collecte" || VIA_ENCART) return ouvrir();
-    if (CACHE) return ouvrirAide();
+    if (!AVEC_AIDE) return ouvrir();
+    if (CACHE && !LISTE_ASTUCES) return ouvrirAide();
     var fond = document.createElement("div"); fond.className = "pav-avis-fond";
     fond.innerHTML = '<div class="pav-avis" role="dialog" aria-modal="true"><h3>Que voulez-vous faire ?</h3>'
-      + '<div class="act" style="flex-direction:column"><button type="button" class="ok" data-c="aide">❓ Obtenir de l\'aide sur l\'appli</button>'
-      + '<button type="button" class="ok" data-c="avis" style="background:#E08A00">💡 Donner mon avis</button><button type="button" class="non">Fermer</button></div></div>';
+      + '<div class="act" style="flex-direction:column"><button type="button" class="ok" data-c="aide">❓ Obtenir de l\'aide sur ' + (PAGE === "agenda" ? "l\'agenda" : PAGE === "salles" ? "les salles" : "l\'appli") + '</button>'
+      + (LISTE_ASTUCES ? '<button type="button" class="ok" data-c="astuces" style="background:#1F6B3A">✨ Toutes les astuces</button>' : '')
+      + (CACHE ? '' : '<button type="button" class="ok" data-c="avis" style="background:#E08A00">💡 Donner mon avis</button>') + '<button type="button" class="non">Fermer</button></div></div>';
     document.body.appendChild(fond);
     fond.addEventListener("click", function (e) { var b = e.target.closest("button"); if (e.target === fond || (b && b.classList.contains("non"))) { fond.remove(); return; }
-      if (b && b.dataset.c) { fond.remove(); if (b.dataset.c === "aide") ouvrirAide(); else ouvrir(); } });
+      if (b && b.dataset.c) { fond.remove(); if (b.dataset.c === "aide") ouvrirAide(); else if (b.dataset.c === "astuces") toutesAstuces(); else ouvrir(); } });
   });
 
   /* ── Aide : chatbot limité à l'utilisation de l'appli (n8n → Claude). ── */
@@ -207,16 +319,18 @@
     return "https://n8n.srv1040760.hstgr.cloud/webhook/pav-aide";
   }
   function ouvrirAide() {
+    var A = AIDE[PAGE] || AIDE.collecte;
     var fond = document.createElement("div"); fond.className = "pav-avis-fond";
     fond.innerHTML = '<form class="pav-avis pav-aide" role="dialog" aria-modal="true" aria-labelledby="pav-aide-t">'
-      + '<h3 id="pav-aide-t">Aide sur l\'application</h3><p>Posez votre question sur la tournée : photos, GPS, code d\'accès, envoi…</p>'
+      + '<h3 id="pav-aide-t"></h3><p class="pav-aide-intro"></p>'
       + '<div class="pav-aide-fil" aria-live="polite"></div>'
-      + '<textarea id="pav-aide-q" maxlength="600" placeholder="Ex. : mes photos restent en attente, que faire ?" style="min-height:64px"></textarea>'
+      + '<textarea id="pav-aide-q" maxlength="600" style="min-height:64px"></textarea>'
       + '<div class="msg"></div><div class="act"><button type="button" class="non">Fermer</button><button type="submit" class="ok">Envoyer</button></div></form>';
     document.body.appendChild(fond);
     var f = fond.querySelector("form"), fil = fond.querySelector(".pav-aide-fil"), q = fond.querySelector("#pav-aide-q"), m = fond.querySelector(".msg"), ok = fond.querySelector(".ok");
+    fond.querySelector("#pav-aide-t").textContent = A.titre; fond.querySelector(".pav-aide-intro").textContent = A.intro; q.placeholder = A.exemple;
     function bulle(t, qui) { var d = document.createElement("div"); d.className = "pav-aide-b " + qui; d.textContent = t; fil.appendChild(d); fil.scrollTop = fil.scrollHeight; return d; }
-    if (!AIDE_HIST.length) bulle("Bonjour ! Je réponds uniquement aux questions sur l'application de tournée. Que se passe-t-il ?", "ia");
+    if (!AIDE_HIST.length) bulle(A.bonjour, "ia");
     AIDE_HIST.forEach(function (x) { bulle(x.content, x.role === "user" ? "moi" : "ia"); });
     function fermer() { fond.remove(); tab.focus(); }
     fond.addEventListener("click", function (e) { if (e.target === fond) fermer(); });
@@ -229,7 +343,7 @@
       bulle(t, "moi"); q.value = ""; m.textContent = ""; ok.disabled = true;
       var att = bulle("…", "ia attente");
       fetch(urlAide(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        commune: (cfg && cfg.commune && cfg.commune.nom) || commune || "", code: lire("pav-code") || "",
+        commune: (cfg && cfg.commune && cfg.commune.nom) || commune || "", code: lire(A.code) || "", app: A.app,
         version: (document.getElementById("ver") || {}).textContent || "", question: t, historique: AIDE_HIST.slice(-8) }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
@@ -246,7 +360,8 @@
 
   /* Nouvelle version de l'application (version.json, écrit à chaque diffusion) :
      un bandeau propose de mettre à jour. Vérifié chaque minute et au retour sur l'appli. */
-  if (PAGE !== "console" && !window.__pavMaj) {
+  /* (L'agenda a son propre bandeau de mise à jour.) */
+  if (PAGE !== "console" && PAGE !== "agenda" && PAGE !== "salles" && !window.__pavMaj) {
     window.__pavMaj = true;
     var versionVue = null, bandeau = false;
     var lireVersion = function () {

@@ -181,6 +181,17 @@ et « Envoyer » juste dessous, sous le même pouce. */
 #shoot:not(.choisir) { padding-block: 44px; font-size: 1.45rem; border-radius: 20px; }
 #shoot:not(.choisir) svg { width: 36px; height: 36px; }
 #q-send { margin-top: -4px; }
+/* Hors ligne : le bouton reste appuyable (il programme l'envoi) mais se voit grisé. */
+#q-send.grise { opacity: .55; filter: grayscale(.7); }
+.hors-ligne { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; background: #C62828; color: #fff; font-size: 1rem; line-height: 1.3;
+  box-shadow: 0 3px 10px rgba(0,0,0,.25); animation: hl-bat 1.6s ease-in-out infinite; }
+.hors-ligne .hl-ic { font-size: 1.9rem; flex: none; }
+.hors-ligne .hl-t { display: flex; flex-direction: column; gap: 2px; }
+.hors-ligne b { font-size: 1.15rem; letter-spacing: .01em; }
+.hors-ligne.secoue { animation: hl-secoue .5s ease-in-out 2, hl-bat 1.6s ease-in-out infinite 1s; }
+@keyframes hl-bat { 0%, 100% { background: #C62828; } 50% { background: #E53935; } }
+@keyframes hl-secoue { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 .shoot.choisir svg { width: 32px; height: 32px; }
 #ic-point { display: none; }
 .shoot.choisir #ic-photo { display: none; }
@@ -615,6 +626,13 @@ et « Envoyer » juste dessous, sous le même pouce. */
 </span>
 <div class="mode-bulle" id="mode-bulle" role="status" hidden></div>
 </div></div>
+
+<!-- Pas de réseau : bandeau rouge collé en haut, impossible à rater. Les photos restent
+     sur le téléphone ; l'envoi programmé repart seul au retour du réseau. -->
+<div class="hors-ligne" id="hors-ligne" role="alert" hidden>
+  <span class="hl-ic" aria-hidden="true">📵</span>
+  <span class="hl-t"><b id="hl-titre">Pas de réseau</b><span id="hl-sous"></span></span>
+</div>
 
 <div class="wrap">
 
@@ -1849,6 +1867,7 @@ if (!file || !site) return;
     photo
   };
   await qPut(item);
+  if (horsLigne()) alerteReseau(true);
   await vPut({ uuid: item.uuid, site_code: site.code, jour: jour(),
                horodatage: item.horodatage, vig: await compresser(photo, 200, .55) });
   await rechargerVignettes();
@@ -2135,6 +2154,9 @@ function remonter() {
 
 /* ── envoi ─────────────────────────────────────────────────────────────── */
 let dernierEtat = "";
+/* État du réseau (voir « réseau » plus bas) : déclaré ici, majFile s'en sert dès le démarrage. */
+let reseauKo = false, etaitHorsLigne = false;
+function horsLigne() { return !navigator.onLine || reseauKo; }
 
 async function majFile() {
   const q = await qAll();
@@ -2155,7 +2177,9 @@ async function majFile() {
      serveur : savoir que des photos attendent vaut mieux que de ne rien voir. */
   const b = $("q-send");
   b.hidden = n === 0;
-  b.disabled = envoiEnCours || !navigator.onLine || !ENDPOINT;
+  b.disabled = envoiEnCours || !ENDPOINT;
+  b.classList.toggle("grise", horsLigne());
+  majReseau(n);
   $("q-send-lbl").textContent = envoiEnCours
     ? `Envoi ${Math.min(envoiFaites + 1, envoiTotal)}/${envoiTotal}…`
     : `Envoyer ${n} photo${n > 1 ? "s" : ""}`;
@@ -2280,6 +2304,7 @@ if (it.propre) fd.append("propre", it.propre); // îlot signalé propre par l'ag
         break;
       }
       if (!r.ok) { dernierEtat = `Le serveur a répondu ${r.status} — nouvelle tentative plus tard`; sonEchec(); break; }
+      reseauKo = false;
       await qDel(it.uuid);
       await noterEnvoyee(it);
       /* La photo est partie : sa vignette quitte l'îlot, mais le passage
@@ -2294,6 +2319,7 @@ if (it.propre) fd.append("propre", it.propre); // îlot signalé propre par l'ag
     if (!(await qAll()).length) { armer(false); if (envoyees) sonValidation(); }   // file vide : il faudra réarmer
   } catch (e) {
     dernierEtat = "Réseau indisponible — nouvelle tentative plus tard"; sonEchec();
+    reseauKo = true;
   } finally {
     envoiEnCours = false; envoiTotal = 0; envoiFaites = 0;
     await rechargerVignettes();
@@ -2344,12 +2370,64 @@ function sonValidation() {
   } catch {}
 }
 
+/* ── réseau ──────────────────────────────────────────────────────────────
+   navigator.onLine dit « hors ligne » quand le téléphone n'a aucune connexion ;
+   reseauKo couvre le cas où il se croit connecté mais où l'envoi échoue (réseau
+   trop faible). Dans les deux cas : bandeau rouge en haut, et un son d'erreur au
+   passage hors ligne, à chaque photo prise sans réseau et à l'appui sur « Envoyer ». */
+function sonHorsLigne() {
+  try { if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 400]); } catch {}
+  try {
+    if (!AUDIO || document.visibilityState !== "visible") return;
+    if (AUDIO.state === "suspended") AUDIO.resume();
+    const t = AUDIO.currentTime + 0.02;
+    /* « Faux » bien reconnaissable : trois notes basses et rauques. */
+    [[220, 0, 0.18], [220, 0.24, 0.18], [147, 0.48, 0.55]].forEach(([f, d, l]) => {
+      const o = AUDIO.createOscillator(), g = AUDIO.createGain();
+      o.type = "square"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(0.28, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + l);
+      o.connect(g); g.connect(AUDIO.destination); o.start(t + d); o.stop(t + d + l + 0.05);
+    });
+  } catch {}
+}
+async function majReseau(n) {
+  const el = $("hors-ligne"); if (!el) return;
+  const hl = horsLigne();
+  if (hl && !etaitHorsLigne) sonHorsLigne();   // passage hors ligne : on prévient tout de suite
+  etaitHorsLigne = hl;
+  el.hidden = !hl;
+  if (!hl) return;
+  if (n === undefined) n = (await qAll()).length;
+  $("hl-titre").textContent = !navigator.onLine ? "Pas de réseau" : "Réseau trop faible pour envoyer";
+  $("hl-sous").textContent = n
+    ? `${n} photo${n > 1 ? "s" : ""} gardée${n > 1 ? "s" : ""} sur le téléphone. ` + (envoiArme
+        ? "Envoi programmé : elles partiront toutes seules dès que tu captes."
+        : "Elles ne peuvent pas partir maintenant : appuie sur « Envoyer », elles partiront dès que tu captes.")
+    : "Tu peux continuer à photographier : les photos attendront le réseau sur le téléphone.";
+}
+function alerteReseau(fort) {
+  const el = $("hors-ligne"); if (!el) return;
+  majReseau();
+  if (!fort) return;
+  sonHorsLigne();
+  el.classList.remove("secoue"); void el.offsetWidth; el.classList.add("secoue");
+  try { el.scrollIntoView({ block: "start", behavior: "smooth" }); } catch {}
+}
+window.addEventListener("offline", () => { reseauKo = false; majFile(); });
+window.addEventListener("online", () => { reseauKo = false; majFile(); });
+
 // L'appui arme l'envoi : à partir de là, la file se vide seule si le réseau
 // revient. Tant qu'il n'a pas eu lieu, rien ne quitte le téléphone.
 $("q-send").addEventListener("click", async () => {
   debloquerSon(); sonEchecJoue = false;
   if (!envoiEnCours) await nouveauLot();
-  dernierEtat = ""; armer(true); vider(); demanderSync();
+  dernierEtat = ""; armer(true);
+  /* Sans réseau, l'appui programme l'envoi (il partira seul au retour du réseau) et
+     le bandeau rouge le dit fort : son d'erreur, vibration, secousse. */
+  if (horsLigne()) { alerteReseau(true); majFile(); }
+  vider(); demanderSync();
 });
 
 /* ── annuler le dernier envoi ─────────────────────────────────────────────
