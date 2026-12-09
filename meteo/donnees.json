@@ -1,7 +1,7 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-12-02T10:53:28Z",
+ "maj": "2026-12-09T11:49:20Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
  "referentiel": [
   {
@@ -1067,6 +1067,14 @@
    "lon": 4.817872,
    "flux": "textile",
    "nbUnites": 1
+  },
+  {
+   "site": "SRAL-26",
+   "nom": "Route de Sablons — boulodrome",
+   "lat": 45.29795,
+   "lon": 4.81022,
+   "flux": "ordures_menageres",
+   "nbUnites": 2
   }
  ],
  "aVerifier": [],
@@ -1130,6 +1138,26 @@
    "personneVisible": false,
    "plaqueLisible": false,
    "agent": "sale"
+  },
+  {
+   "uuid": "3f1a0eaf-0f73-4b6e-9ef9-cafa0a7e4936",
+   "ts": "2026-12-09T10:49:52.885Z",
+   "site": "SRAL-22",
+   "flux": "ordures_menageres",
+   "photo": "1qw0ntqnnZ1mULOFF1AJh6ZGuQRRYkoCx",
+   "inaccessible": false,
+   "vues": 1,
+   "dessus": 0,
+   "bloquees": 1,
+   "pleines": 1,
+   "depotSol": true,
+   "sacs": 8,
+   "cause": "saturation",
+   "confiance": 0.8,
+   "texte": "La trappe de la colonne centrale grise est ouverte et des sacs noirs affleurent dans l'ouverture, donc la pyramide atteint l'ouverture ; environ 8 sacs menagers sont au pied. Les deux autres dômes gris, coupés ou de flux non identifiable, ne sont pas comptés. [agent : plein] [agent : sale]",
+   "personneVisible": false,
+   "plaqueLisible": false,
+   "agent": "plein,sale"
   }
  ]
 }
