@@ -494,6 +494,12 @@ et « Envoyer » juste dessous, sous le même pouce. */
   display: flex; flex-direction: column; gap: 13px;
   max-height: 100%; overflow: auto;
 }
+.journal-l { display: flex; flex-direction: column; gap: 4px; font-size: .92rem; }
+.journal-l h3 { margin: 10px 0 2px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #6b6b6b); }
+.journal-l .jl { display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 8px; background: rgba(46,125,50,.08); }
+.journal-l .jl b { flex: 1; font-weight: 600; }
+.journal-l .jl span { font-variant-numeric: tabular-nums; opacity: .75; font-size: .85rem; }
+.journal-l .jl.att { background: rgba(198,40,40,.10); }
 .sheet-c h2 {
   font-family: var(--font-label); text-transform: uppercase;
   letter-spacing: .07em; font-size: 1.05rem; margin: 0;
@@ -613,6 +619,52 @@ et « Envoyer » juste dessous, sous le même pouce. */
 .loupe-p { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; }
 .loupe-p .pl-c { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); color: #fff; }
 .loupe-p .pl-c.on { background: var(--warn); border-color: var(--warn); }
+/* Podium des releveurs : encart au-dessus de la liste des points, et sa feuille. */
+.podium-b { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--signal); background: linear-gradient(135deg, rgba(232,176,0,.18), rgba(232,176,0,.04)); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.podium-b .pd-ic { font-size: 2rem; line-height: 1; }
+.podium-b .pd-t { flex: 1; display: flex; flex-direction: column; }
+.podium-b .pd-t b { font-family: var(--font-label); font-size: 1.35rem; letter-spacing: .02em; }
+.podium-b .pd-t small { color: var(--muted); font-size: .85rem; }
+.podium-b .pd-pts { font-family: var(--font-label); font-weight: 700; font-size: 1.6rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.podium-b .pd-pts small { font-size: .8rem; font-weight: 600; margin-left: 2px; }
+.podium-b.fete { animation: pdFete 1s ease-in-out 3; }
+@keyframes pdFete { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); box-shadow: 0 0 0 6px rgba(232,176,0,.35); } }
+.podium-b.focus { position: relative; overflow: hidden; animation: pdFocus .9s cubic-bezier(.3,1.6,.5,1) 1, pdLueur 1.6s ease-in-out .9s 2; }
+.podium-b.focus::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); transform: skewX(-18deg); animation: pdBrille 1.1s ease-out .5s 2; }
+.podium-b.focus .pd-ic { display: inline-block; animation: pdTrophee 1.2s ease-in-out .3s 2; }
+@keyframes pdFocus { 0% { transform: translateY(-14px) scale(.96); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes pdLueur { 0%,100% { box-shadow: 0 0 0 0 rgba(232,176,0,0); } 50% { box-shadow: 0 0 0 8px rgba(232,176,0,.35); } }
+@keyframes pdBrille { to { left: 130%; } }
+@keyframes pdTrophee { 0%,100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-14deg) scale(1.15); } 50% { transform: rotate(12deg) scale(1.15); } 75% { transform: rotate(-6deg) scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .podium-b.focus, .podium-b.focus::after, .podium-b.focus .pd-ic { animation: none; } }
+.pd-marches { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 6px; margin-top: 4px; }
+.pd-m { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.pd-m .ps { font-weight: 700; font-size: .82rem; line-height: 1.15; overflow-wrap: anywhere; }
+.pd-m .sc { font-family: var(--font-label); font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.pd-m .bloc { width: 100%; border-radius: 10px 10px 4px 4px; display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; font-size: 1.7rem; background: rgba(232,176,0,.25); }
+.pd-m.r1 .bloc { height: 92px; background: linear-gradient(#F2C230, #E8B000); }
+.pd-m.r2 .bloc { height: 68px; background: linear-gradient(#DCE0E3, #B7BEC4); }
+.pd-m.r3 .bloc { height: 50px; background: linear-gradient(#E3B48A, #C98B57); }
+.pd-m.moi .ps { color: var(--ok); }
+.pd-moi { border-radius: 12px; padding: 12px; background: var(--bg); display: flex; flex-direction: column; gap: 4px; }
+.pd-moi .gros { font-family: var(--font-label); font-size: 2.2rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.pd-moi .gros small { font-size: 1rem; color: var(--muted); font-weight: 600; }
+.pd-moi .elan { font-weight: 600; color: var(--ok); }
+.pd-det { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: .85rem; text-align: left; color: var(--muted); }
+.pd-det b { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.pd-liste { display: flex; flex-direction: column; gap: 3px; text-align: left; font-size: .92rem; }
+.pd-liste .l { display: flex; gap: 8px; padding: 6px 8px; border-radius: 8px; }
+.pd-liste .l.moi { background: rgba(232,176,0,.2); font-weight: 700; }
+.pd-liste .l span:first-child { width: 2.2em; }
+.pd-liste .l b { flex: 1; font-weight: inherit; overflow-wrap: anywhere; }
+.pd-liste .l i { font-style: normal; font-variant-numeric: tabular-nums; }
+.pd-h3 { margin: 6px 0 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); text-align: left; }
+.pd-ps { display: flex; gap: 6px; }
+.pd-ps input { flex: 1; min-width: 0; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: inherit; }
+.pd-regle { font-size: .8rem; color: var(--muted); text-align: left; margin: 0; }
+.pd-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.pd-confetti i { position: absolute; top: -40px; font-style: normal; font-size: 1.6rem; animation: pdTombe 2.6s ease-in forwards; }
+@keyframes pdTombe { to { transform: translateY(110vh) rotate(540deg); opacity: .6; } }
 </style>
 </head>
 <body>
@@ -637,6 +689,13 @@ et « Envoyer » juste dessous, sous le même pouce. */
 <div class="wrap">
 
   
+
+  <!-- Podium des releveurs : seulement pour les agents « Jeu podium » (case cochée dans la console). -->
+  <button type="button" class="podium-b" style="margin-top:0" id="podium-b" hidden>
+    <span class="pd-ic" aria-hidden="true">🏆</span>
+    <span class="pd-t"><b id="podium-rang">Podium</b><small id="podium-sous">Classement du mois</small></span>
+    <span class="pd-pts" id="podium-pts"></span>
+  </button>
 
   <!-- Points sans photo depuis alerteJours (config.json) : calculé à partir des
      observations de donnees.json. Masqué quand tout est à jour. -->
@@ -757,6 +816,11 @@ fois confirmés sur place par un agent. Masqué quand il n'y en a pas. -->
   <div class="pied-actions">
   <!-- Import depuis la galerie : rarement utilisé, donc en pied de page avec les autres
        actions occasionnelles. Le panneau des photos à placer, lui, reste près des points. -->
+  <!-- Journal des envois : ce qui est vraiment parti, point par point (10 derniers jours). -->
+  <button type="button" class="share-l" id="journal-b">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 5h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2"/><path d="m9 13 2 2 4-4"/></svg>
+    <span>Mes derniers envois</span>
+  </button>
   <button type="button" class="share-l" id="galerie">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
     <span>Importer depuis la galerie</span>
@@ -802,6 +866,31 @@ fois confirmés sur place par un agent. Masqué quand il n'y en a pas. -->
   <img src="icon-192.png" alt="">
   <div class="inst-t"><b id="inst-b">Installer l'appli sur ton téléphone</b><span id="inst-txt">Une icône sur l'écran d'accueil : l'appli s'ouvre en plein écran, comme une vraie application.</span>
     <div class="inst-a"><button type="button" class="inst-ok" id="inst-ok">Installer</button><button type="button" class="inst-non" id="inst-non">Plus tard</button></div></div>
+</div>
+<div class="sheet" id="podium-s" hidden>
+  <div class="sheet-c" role="dialog" aria-modal="true" aria-labelledby="podium-t">
+    <h2 id="podium-t">🏆 Podium du mois</h2>
+    <div class="pd-marches" id="podium-marches"></div>
+    <div class="pd-moi" id="podium-moi"></div>
+    <h3 class="pd-h3">Classement</h3>
+    <div class="pd-liste" id="podium-liste"></div>
+    <div id="podium-champ"></div>
+    <h3 class="pd-h3">Ton pseudo</h3>
+    <p class="sheet-h" style="text-align:left">Les autres ne voient que ton pseudo, jamais ton nom.</p>
+    <div class="pd-ps"><input id="podium-pseudo" maxlength="24" autocomplete="off" aria-label="Ton pseudo"><button type="button" class="q-btn" id="podium-pseudo-ok">Changer</button></div>
+    <p class="sheet-h" id="podium-pseudo-msg" style="text-align:left"></p>
+    <h3 class="pd-h3">Règlement</h3>
+    <p class="pd-regle" id="podium-regle"></p>
+    <div class="sheet-a"><button type="button" class="q-btn" id="podium-x">Fermer</button></div>
+  </div>
+</div>
+<div class="sheet" id="journal-s" hidden>
+  <div class="sheet-c" role="dialog" aria-modal="true" aria-labelledby="journal-t" style="text-align:left">
+    <h2 id="journal-t" style="text-align:center">Mes derniers envois</h2>
+    <p class="sheet-h" style="text-align:center">Les photos bien arrivées sur le serveur, point par point. Un point qui manque ici n'est pas parti.</p>
+    <div id="journal-l" class="journal-l"></div>
+    <div class="sheet-a"><button type="button" class="q-btn" id="journal-x">Fermer</button></div>
+  </div>
 </div>
 <div class="sheet" id="code-s" hidden>
   <div class="sheet-c" role="dialog" aria-modal="true" aria-labelledby="code-t">
@@ -919,6 +1008,15 @@ let URL_PARTAGE = CONF.adresses.application || location.origin + "/";
 /* Le référentiel : vide au départ, rempli par le cache puis par le réseau.
    Format d'un site : { code, nom, lat, lon, postes: { <flux>: <colonnes> } } */
 let SITES = [];
+/* Points suivis par l'agent (fiche agent dans la console) et points visibles : « tous » (les siens en
+   premier ⭐) ou « siens » (seulement ses points). Donnés par le serveur avec le rôle, gardés pour le hors-ligne. */
+let MES_POINTS = [], VUE_POINTS = "tous";
+try { const m = JSON.parse(localStorage.getItem("pav-mes-points") || "null"); if (m && m.code === localStorage.getItem("pav-code")) { MES_POINTS = m.points || []; VUE_POINTS = m.vue || "tous"; } } catch {}
+const estMien = code => MES_POINTS.includes(code);
+/* ADMIN est déclaré plus bas : l'accès est protégé (le premier rendu peut arriver avant). */
+const adminTerrain = () => { try { return !!(ADMIN && ADMIN.admin); } catch { return false; } };
+const restreint = () => VUE_POINTS === "siens" && MES_POINTS.length > 0; // le serveur ne renvoie « siens » à un admin que si sa fiche le dit
+function visibles() { return restreint() ? SITES.filter(s => estMien(s.code)) : SITES; }
 const nbColonnes = s => Object.values(s.postes).reduce((a, b) => a + b, 0);
 
 /* Les clés de flux viennent de l'énumération SQL (ordures_menageres…) : on ne
@@ -983,9 +1081,9 @@ function enRetard() {
   const seuil = (CONF.terrain && CONF.terrain.alerteJours) || 0;
   if (!seuil || !DERNIERS) return [];
   const cle = j => j === null ? 1e9 : j;
-  return SITES.map(s => ({ s, j: joursSans(s.code) }))
+  return visibles().map(s => ({ s, j: joursSans(s.code) }))
     .filter(x => !faits.has(x.s.code) && (x.j === null || x.j >= seuil))
-    .sort((a, b) => cle(b.j) - cle(a.j));
+    .sort((a, b) => (estMien(b.s.code) - estMien(a.s.code)) || cle(b.j) - cle(a.j));
 }
 
 async function chargerReferentiel() {
@@ -1092,7 +1190,7 @@ const distance = (a, b) => {
   return 2 * R * Math.asin(Math.sqrt(x));
 };
 function identifierSite(pos) {
-  const classes = SITES.map(s => ({ site:s, d: Math.round(distance(pos, s)) }))
+  const classes = visibles().map(s => ({ site:s, d: Math.round(distance(pos, s)) }))
                        .sort((a,b) => a.d - b.d);
   if (pos.precision_m > PRECISION_MAX_M) return { statut:"precision_insuffisante", candidats: classes.slice(0,3) };
   const [p1, p2] = classes;
@@ -1167,6 +1265,39 @@ async function noterEnvoyee(it) {
   d.items = d.items.filter(x => x.uuid !== it.uuid);
   d.items.push(Object.assign({}, it, { envoyeLe: new Date().toISOString() }));
   await cfgPut(CLE_DERNIER, d);
+  await noterJournal(it);
+  try { podiumApresPhoto(); } catch {}
+}
+/* Journal des envois (10 derniers jours, 200 lignes au plus) : la preuve, côté
+   téléphone, de ce qui est vraiment arrivé au serveur. Le service worker y écrit aussi. */
+const CLE_JOURNAL = "journal-envois";
+async function noterJournal(it) {
+  try {
+    const lim = Date.now() - 10 * 864e5;
+    const j = ((await cfgGet(CLE_JOURNAL)) || []).filter(x => x.uuid !== it.uuid && Date.parse(x.t) > lim);
+    j.push({ uuid: it.uuid, code: it.site_code, h: it.horodatage || "", t: new Date().toISOString() });
+    await cfgPut(CLE_JOURNAL, j.slice(-200));
+  } catch {}
+}
+async function ouvrirJournal() {
+  const j = ((await cfgGet(CLE_JOURNAL)) || []).slice().sort((a, b) => (a.t < b.t ? 1 : -1));
+  const att = await qAll();
+  const nom = c => { const s = SITES.find(y => y.code === c); return s ? s.nom : c; };
+  const hh = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let h = "";
+  if (att.length) {
+    h += `<h3>📵 Pas encore parties</h3>` + att.map(x => `<div class="jl att"><b>${esc(nom(x.site_code))}</b><span>photo de ${hh(x.horodatage)}</span></div>`).join("");
+  }
+  let jour = "";
+  j.forEach(x => {
+    const d = new Date(x.t), jj = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    if (jj !== jour) { jour = jj; h += `<h3>${esc(jj)}</h3>`; }
+    h += `<div class="jl"><b>✓ ${esc(nom(x.code))}</b><span>${x.h ? "photo " + hh(x.h) + " · " : ""}reçue ${hh(x.t)}</span></div>`;
+  });
+  if (!h) h = `<p class="sheet-h" style="text-align:center">Aucun envoi sur ce téléphone ces 10 derniers jours.</p>`;
+  $("journal-l").innerHTML = h;
+  $("journal-s").hidden = false;
 }
 async function qVider(){ try { const d=await idb(); await new Promise((ok,ko)=>{const t=d.transaction(ST,"readwrite");t.objectStore(ST).clear();t.oncomplete=ok;t.onerror=()=>ko(t.error);}); } catch {} memoire = []; }
 async function qGet(k){ try { const d=await idb(); return await new Promise((ok,ko)=>{const q=d.transaction(ST,"readonly").objectStore(ST).get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error);}); } catch { return memoire.find(x=>x.uuid===k); } }
@@ -1449,10 +1580,10 @@ function rendre() {
       ? `${retards.length} points à relever en priorité` : "1 point à relever en priorité";
     $("retard-s").textContent = `Sans photo depuis ${seuil} jour${seuil > 1 ? "s" : ""} ou plus. Appuie sur un point pour le choisir.`;
     /* Grandes villes : les 8 plus proches seulement, le reste est compté. */
-    const rt = position ? retards.slice().sort((a, b) => distance(position, a.s) - distance(position, b.s)) : retards;
+    const rt = position ? retards.slice().sort((a, b) => (estMien(b.s.code) - estMien(a.s.code)) || distance(position, a.s) - distance(position, b.s)) : retards;
     const RT_MAX = 8, rtVus = rt.slice(0, RT_MAX);
     $("retard-l").innerHTML = rtVus.map(x =>
-      `<li><button type="button" data-code="${x.s.code}"><span>${x.s.nom}</span>` +
+      `<li><button type="button" data-code="${x.s.code}"><span>${estMien(x.s.code) ? "⭐ " : ""}${x.s.nom}</span>` +
       `<span class="j">${x.j === null ? "jamais relevé" : libJ(x.j)} &rsaquo;</span></button></li>`).join("")
       + (rt.length > RT_MAX ? `<li class="rt-plus" style="list-style:none;padding:6px 4px;font-size:.85rem;opacity:.8">… et ${rt.length - RT_MAX} autre${rt.length - RT_MAX > 1 ? "s" : ""} plus loin.</li>` : "");
   }
@@ -1506,8 +1637,10 @@ function rendre() {
 
   /* Grandes villes : le point où l'on est (puis les plus proches) en tête, et
      seulement les plus proches affichés tant qu'on ne demande pas tout. */
-  let ordre = SITES.slice();
+  let ordre = visibles().slice();
   if (position) ordre = ordre.map(s => ({ s, d: distance(position, s) })).sort((a, b) => a.d - b.d).map(x => x.s);
+  if (MES_POINTS.length) ordre = [...ordre.filter(s => estMien(s.code)), ...ordre.filter(s => !estMien(s.code))]; // ses points d'abord
+  $("round-t").textContent = restreint() ? "Mes points ⭐ — appuie pour en choisir un" : MES_POINTS.length ? "Points de collecte — les tiens ⭐ d'abord" : "Points de collecte — appuie pour en choisir un";
   if (courant) ordre = [courant, ...ordre.filter(s => s.code !== courant.code)];
   const nTotal = ordre.length;
   let caches = 0;
@@ -1538,7 +1671,7 @@ function rendre() {
       : attente > 1 ? `${attente} photos`
       : (nbColonnes(s) > 1 ? `1 photo · ${nbColonnes(s)} col.` : "1 photo");
     let bloc = `<li class="${cls}"><button type="button" data-code="${s.code}">` +
-      `<span class="dot"></span><span class="nm">${s.nom}</span>` +
+      `<span class="dot"></span><span class="nm">${estMien(s.code) ? "⭐ " : ""}${s.nom}</span>` +
       (codesRetard.has(s.code) ? `<span class="tag-r">à relever &middot; ${libJ(codesRetard.get(s.code))}</span>` : "") +
       `<span class="cd">${droite}</span>` +
       `</button></li>`;
@@ -1583,7 +1716,7 @@ var procheVu = "";
 function suivreProche() {
   if (!position || !SITES.length) return;
   let m = null, md = Infinity;
-  for (const s of SITES) { const d = distance(position, s); if (d < md) { md = d; m = s; } }
+  for (const s of visibles()) { const d = distance(position, s); if (d < md) { md = d; m = s; } }
   const k = m ? m.code : "";
   if (k !== procheVu) { procheVu = k; rendre(); }
 }
@@ -2035,8 +2168,8 @@ function rendreImport(trop = 0) {
   if (trop > 0) t += ` (${trop} photo${trop > 1 ? "s" : ""} au-delà de ${MAX_LOT} ignorée${trop > 1 ? "s" : ""})`;
   $("imp-t").textContent = t;
   $("imp-tout").innerHTML = `<option value="">— choisir un point —</option>` +
-    SITES.map(x => `<option value="${x.code}">${x.nom}</option>`).join("");
-  const opts = s => SITES.map(x =>
+    visibles().map(x => `<option value="${x.code}">${x.nom}</option>`).join("");
+  const opts = s => visibles().map(x =>
     `<option value="${x.code}"${s && s.code === x.code ? " selected" : ""}>${x.nom}</option>`).join("");
   $("imp-list").innerHTML = aImporter.map((x, i) => {
     const h = x.quand.toLocaleString("fr-FR",
@@ -2450,6 +2583,9 @@ async function majAnnul() {
     + (navigator.onLine ? "" : " · hors ligne");
   b.disabled = envoiEnCours || !navigator.onLine;
 }
+$("journal-b").addEventListener("click", ouvrirJournal);
+$("journal-x").addEventListener("click", () => { $("journal-s").hidden = true; });
+$("journal-s").addEventListener("click", e => { if (e.target.id === "journal-s") $("journal-s").hidden = true; });
 $("q-annul").addEventListener("click", async () => {
   if (!DERNIER || envoiEnCours) return;
   const items = DERNIER.items;
@@ -2787,7 +2923,14 @@ async function verifierRole() {
       return;
     }
     if (r.status === 401 || r.status === 403) ADMIN = { code: CODE, admin: false };
-    else if (r.ok && j && j.ok) ADMIN = { code: CODE, admin: !!j.admin, nom: j.nom || "", init: j.initialisation !== false };
+    else if (r.ok && j && j.ok) {
+      ADMIN = { code: CODE, admin: !!j.admin, nom: j.nom || "", init: j.initialisation !== false };
+      if (Array.isArray(j.points)) {
+        MES_POINTS = j.points.map(x => String(x).toUpperCase()); VUE_POINTS = j.vue === "siens" ? "siens" : "tous";
+        try { localStorage.setItem("pav-mes-points", JSON.stringify({ code: CODE, points: MES_POINTS, vue: VUE_POINTS })); } catch {}
+        try { rendre(); } catch {}
+      }
+    }
     else return;
     try { localStorage.setItem("pav-admin", JSON.stringify(ADMIN)); } catch {}
     rendreAVerifier(true);
@@ -3250,6 +3393,199 @@ document.addEventListener("click", e => {
   const el = $("mode-bulle");
   if (!el.hidden && !el.contains(e.target) && e.target.id !== "mode-b") { el.hidden = true; $("mode-i").setAttribute("aria-expanded", "false"); }
 });
+
+/* ===== Podium des releveurs =====
+   Classement du mois calculé par le serveur (action « podium » du webhook terrain, avec le code
+   de l'agent) : seulement des pseudos, et le score de l'agent lui-même. Réservé aux agents dont la
+   case « Jeu podium » est cochée dans la console ; pour les autres, l'encart reste caché.
+   Fanfare et confettis quand l'agent gagne une place, ou quand il est champion du mois passé. */
+const CLE_PODIUM = "pav-podium";
+let PODIUM = null;
+try { PODIUM = JSON.parse(localStorage.getItem(CLE_PODIUM) || "null"); } catch {}
+let podiumEnCours = false, podiumFeteAttente = null;
+const fmtPts = n => Number(n || 0).toLocaleString("fr-FR");
+const medaille = r => r === 1 ? "🥇" : r === 2 ? "🥈" : r === 3 ? "🥉" : r + "ᵉ";
+const rangTxt = r => r === 1 ? "1er" : r + "ᵉ";
+
+async function chargerPodium(force) {
+  const url = urlTerrain();
+  if (!url || !CODE || !navigator.onLine || podiumEnCours) { afficherPodium(); return; }
+  if (!force && PODIUM && PODIUM.code === CODE && Date.now() - PODIUM.t < 10 * 60e3) { afficherPodium(); return; }
+  podiumEnCours = true;
+  try {
+    const fd = new FormData();
+    fd.append("code", CODE);
+    fd.append("commune", (CONF.commune && CONF.commune.nom) || "");
+    fd.append("action", "podium");
+    const r = await fetch(url, { method: "POST", body: fd });
+    if (!r.ok) return;
+    const j = await r.json().catch(() => null);
+    if (!j || !j.ok) return;
+    const avant = PODIUM && PODIUM.code === CODE ? PODIUM.j : null;
+    PODIUM = { t: Date.now(), code: CODE, j };
+    try { localStorage.setItem(CLE_PODIUM, JSON.stringify(PODIUM)); } catch {}
+    afficherPodium();
+    verifierFete(avant, j);
+  } catch {} finally { podiumEnCours = false; }
+}
+
+function afficherPodium() {
+  const b = $("podium-b"); if (!b) return;
+  const j = PODIUM && PODIUM.code === CODE ? PODIUM.j : null;
+  if (!j || !j.participe || j.actif === false || !j.moi) { b.hidden = true; return; }
+  b.hidden = false;
+  setTimeout(accueilPodium, 300);
+  const m = j.moi;
+  $("podium-rang").textContent = (m.rang <= 3 ? medaille(m.rang) + " " : "") + rangTxt(m.rang) + " sur " + m.sur;
+  $("podium-sous").textContent = m.devant ? "Plus que " + fmtPts(m.devant.ecart) + " pts pour passer devant " + m.devant.pseudo : (m.score > 0 ? "Tu es en tête — garde ta place !" : "Un relevé = +" + fmtPts(j.bareme.releve) + " pts");
+  $("podium-pts").innerHTML = fmtPts(m.score) + "<small>pts</small>";
+  if (!$("podium-s").hidden) remplirPodium();
+}
+
+function remplirPodium() {
+  const j = PODIUM && PODIUM.j; if (!j || !j.moi) return;
+  const m = j.moi, cl = j.classement || [], B = j.bareme || {};
+  $("podium-t").textContent = "🏆 Podium de " + (j.nomMois || "ce mois-ci");
+  const marche = (x, r) => x
+    ? `<div class="pd-m r${r}${x.moi ? " moi" : ""}"><span class="ps">${esc(x.moi ? "Toi" : x.pseudo)}</span><span class="sc">${fmtPts(x.score)}</span><div class="bloc">${medaille(x.rang)}</div></div>`
+    : `<div class="pd-m r${r}"><span class="ps">—</span><span class="sc">&nbsp;</span><div class="bloc" style="opacity:.35">${medaille(r)}</div></div>`;
+  const haut = cl.filter(x => x.score > 0);
+  $("podium-marches").innerHTML = marche(haut[1], 2) + marche(haut[0], 1) + marche(haut[2], 3);
+  const d = m.detail || {};
+  const elan = m.devant ? `Encore <b>${fmtPts(m.devant.ecart)} pts</b> pour passer devant ${esc(m.devant.pseudo)} : un relevé en rapporte ${fmtPts(B.releve)}, ${fmtPts(B.releve + B.rattrapage)} s'il attendait depuis ${j.seuil} jours.` : (m.score > 0 ? "Tu es en tête du classement 👑 Continue comme ça !" : "Premier relevé du mois = +" + fmtPts(B.releve) + " pts !");
+  $("podium-moi").innerHTML = `<span class="sheet-h">${esc(m.pseudo)}</span><span class="gros">${fmtPts(m.score)} <small>pts · ${rangTxt(m.rang)} sur ${m.sur}</small></span><span class="elan">${elan}</span>`
+    + `<div class="pd-det"><span>${d.releves || 0} relevé(s) × ${fmtPts(B.releve)}</span><b>${fmtPts((d.releves || 0) * B.releve)}</b>`
+    + (d.rattrapages ? `<span>${d.rattrapages} point(s) rattrapé(s) × ${fmtPts(B.rattrapage)}</span><b>${fmtPts(d.rattrapages * B.rattrapage)}</b>` : "")
+    + (d.signaux ? `<span>${d.signaux} signalement(s) × ${fmtPts(B.signal)}</span><b>${fmtPts(d.signaux * B.signal)}</b>` : "")
+    + (d.semaines ? `<span>${d.semaines} semaine(s) à jour × ${fmtPts(B.semaine)}</span><b>${fmtPts(d.semaines * B.semaine)}</b>` : "") + `</div>`;
+  $("podium-liste").innerHTML = cl.map(x => `<div class="l${x.moi ? " moi" : ""}"><span>${medaille(x.rang)}</span><b>${esc(x.moi ? "Toi (" + x.pseudo + ")" : x.pseudo)}</b><i>${fmtPts(x.score)} pts</i></div>`).join("") || '<p class="sheet-h">Pas encore de points ce mois-ci.</p>';
+  const ch = j.champions && j.champions.podium || [];
+  $("podium-champ").innerHTML = ch.length ? `<h3 class="pd-h3">Champions de ${esc(j.champions.nomMois)}</h3><div class="pd-liste">` + ch.map(x => `<div class="l${x.moi ? " moi" : ""}"><span>${medaille(x.rang)}</span><b>${esc(x.moi ? "Toi (" + x.pseudo + ")" : x.pseudo)}</b><i>${fmtPts(x.score)} pts</i></div>`).join("") + "</div>" : "";
+  const ip = $("podium-pseudo"); if (document.activeElement !== ip) ip.value = m.pseudo;
+  /* Règlement rédigé dans la console (onglet « 🏆 Jeu & alertes »), rendu par le serveur ; texte intégré sinon. */
+  if (j.reglement) { $("podium-regle").textContent = j.reglement; $("podium-regle").style.whiteSpace = "pre-line"; } else
+  $("podium-regle").textContent = `Classement remis à zéro le 1er de chaque mois. +${fmtPts(B.releve)} pts par point relevé (une fois par point et par jour) ; +${fmtPts(B.rattrapage)} si le point attendait depuis ${j.seuil} jours ou plus ; +${fmtPts(B.signal)} par signalement (conteneur plein, dépôt) confirmé ; +${fmtPts(B.semaine)} chaque lundi si aucun de tes points suivis n'a pris de retard la semaine passée.` + (j.mot ? " " + j.mot : "");
+}
+
+function ouvrirPodium() {
+  $("podium-pseudo-msg").textContent = "";
+  remplirPodium();
+  $("podium-s").hidden = false;
+  if (podiumFeteAttente) { const f = podiumFeteAttente; podiumFeteAttente = null; debloquerSon(); feter(f); }
+  if (!PODIUM || Date.now() - PODIUM.t > 2 * 60e3) chargerPodium(true);
+}
+
+/* Place gagnée (même mois), ou champion du mois passé (une fois). Sans son possible
+   (pas encore de geste de l'agent), l'encart clignote et la fête attend l'appui. */
+function verifierFete(avant, j) {
+  if (!j || !j.participe || !j.moi) return;
+  let msg = null;
+  const ch = (j.champions && j.champions.podium || []).find(x => x.moi);
+  const cleCh = "pav-podium-champion-" + (j.champions && j.champions.mois);
+  let dejaCh = true; try { dejaCh = !!localStorage.getItem(cleCh); } catch {}
+  if (ch && !dejaCh) { msg = (ch.rang === 1 ? "Champion" : medaille(ch.rang) + " du podium") + " de " + j.champions.nomMois + " ! 🎉"; try { localStorage.setItem(cleCh, "1"); } catch {} }
+  else if (avant && avant.moi && avant.mois === j.mois && j.moi.rang < avant.moi.rang && j.moi.score > 0) msg = "Tu passes " + rangTxt(j.moi.rang) + (j.moi.rang === 1 ? " — en tête ! 👑" : " ! 🎉");
+  if (!msg) return;
+  if (AUDIO && AUDIO.state === "running" && document.visibilityState === "visible") feter(msg);
+  else { podiumFeteAttente = msg; const b = $("podium-b"); b.classList.add("fete"); $("podium-sous").textContent = msg + " Appuie pour fêter ça"; }
+}
+
+function feter(msg) {
+  $("podium-b").classList.remove("fete");
+  fanfare();
+  try { if (navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 200]); } catch {}
+  const c = document.createElement("div"); c.className = "pd-confetti"; c.setAttribute("aria-hidden", "true");
+  const E = ["🎉", "🏆", "⭐", "🥇", "✨", "♻️"];
+  for (let i = 0; i < 28; i++) { const e = document.createElement("i"); e.textContent = E[i % E.length]; e.style.left = Math.random() * 100 + "vw"; e.style.animationDelay = (Math.random() * .8).toFixed(2) + "s"; c.appendChild(e); }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 3800);
+  const h = $("hint"); if (h) { const av = h.textContent; h.textContent = "🏆 " + msg; setTimeout(() => { if (h.textContent === "🏆 " + msg) h.textContent = av; }, 6000); }
+}
+
+/* Fanfare de vainqueur : arpège montant de trompette, puis accord tenu. */
+function fanfare() {
+  try {
+    debloquerSon(); if (!AUDIO) return;
+    const t0 = AUDIO.currentTime + 0.05;
+    const note = (f, d, l, v = 0.22) => {
+      const o = AUDIO.createOscillator(), g = AUDIO.createGain();
+      o.type = "sawtooth"; o.frequency.value = f;
+      const fl = AUDIO.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 2400;
+      g.gain.setValueAtTime(0.0001, t0 + d);
+      g.gain.exponentialRampToValueAtTime(v, t0 + d + 0.03);
+      g.gain.setValueAtTime(v, t0 + d + l * 0.7);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + l);
+      o.connect(fl); fl.connect(g); g.connect(AUDIO.destination); o.start(t0 + d); o.stop(t0 + d + l + 0.05);
+    };
+    [[523.25, 0, .14], [523.25, .16, .14], [523.25, .32, .14], [659.25, .48, .3], [523.25, .82, .16], [659.25, 1.0, .16], [783.99, 1.18, .7]].forEach(([f, d, l]) => note(f, d, l));
+    [523.25, 659.25, 783.99, 1046.5].forEach(f => note(f, 1.18, 1.1, 0.09));
+  } catch {}
+}
+
+async function changerPseudo() {
+  const p = $("podium-pseudo").value.trim().replace(/\s+/g, " "), m = $("podium-pseudo-msg"), bt = $("podium-pseudo-ok");
+  if (!p || (PODIUM && PODIUM.j && PODIUM.j.moi && p === PODIUM.j.moi.pseudo)) { m.textContent = "Écris le nouveau pseudo, puis « Changer »."; return; }
+  if (!navigator.onLine) { m.textContent = "Il faut du réseau pour changer de pseudo."; return; }
+  bt.disabled = true; m.textContent = "Enregistrement…";
+  try {
+    const fd = new FormData();
+    fd.append("code", CODE); fd.append("commune", (CONF.commune && CONF.commune.nom) || ""); fd.append("action", "pseudo"); fd.append("pseudo", p);
+    const r = await fetch(urlTerrain(), { method: "POST", body: fd });
+    const j = await r.json().catch(() => null);
+    if (!j || !j.ok) { m.textContent = (j && j.erreur) || "Le serveur n'a pas pu enregistrer ce pseudo. Réessaie."; return; }
+    m.textContent = "✓ Tu t'appelles désormais « " + j.pseudo + " » dans le classement.";
+    if (PODIUM && PODIUM.j && PODIUM.j.moi) { PODIUM.j.moi.pseudo = j.pseudo; (PODIUM.j.classement || []).forEach(x => { if (x.moi) x.pseudo = j.pseudo; }); }
+    chargerPodium(true);
+  } catch { m.textContent = "Pas de réponse du serveur. Réessaie dans un instant."; }
+  finally { bt.disabled = false; }
+}
+
+$("podium-b").addEventListener("click", ouvrirPodium);
+$("podium-x").addEventListener("click", () => { $("podium-s").hidden = true; });
+$("podium-s").addEventListener("click", e => { if (e.target.id === "podium-s") $("podium-s").hidden = true; });
+$("podium-pseudo-ok").addEventListener("click", changerPseudo);
+$("podium-pseudo").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); changerPseudo(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) chargerPodium(false); });
+window.addEventListener("online", () => chargerPodium(false));
+afficherPodium();
+setTimeout(() => chargerPodium(false), 2500);
+
+/* Accueil : à l'ouverture (ou au retour après 30 min), l'encart podium glisse, brille et le trophée
+   s'agite ; un petit jingle (carillon montant, différent de la fanfare des records) joue au
+   premier appui sur l'écran, car le navigateur interdit le son avant un geste. Joueurs seulement. */
+let accueilFait = false, accueilCache = 0;
+function accueilPodium() {
+  if (accueilFait) return;
+  const b = $("podium-b"); if (!b || b.hidden) return;
+  accueilFait = true;
+  b.classList.remove("focus"); void b.offsetWidth; b.classList.add("focus");
+  setTimeout(() => b.classList.remove("focus"), 4200);
+  if (!podiumFeteAttente) document.addEventListener("pointerdown", jingleAccueil, { once: true, capture: true });
+}
+function jingleAccueil() {
+  if (podiumFeteAttente) return;
+  try {
+    debloquerSon(); if (!AUDIO) return;
+    const t0 = AUDIO.currentTime + 0.04;
+    const cloche = (f, d, l, v) => {
+      const o = AUDIO.createOscillator(), o2 = AUDIO.createOscillator(), g = AUDIO.createGain();
+      o.type = "sine"; o.frequency.value = f; o2.type = "triangle"; o2.frequency.value = f * 2;
+      const g2 = AUDIO.createGain(); g2.gain.value = 0.25;
+      g.gain.setValueAtTime(0.0001, t0 + d);
+      g.gain.exponentialRampToValueAtTime(v, t0 + d + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + l);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(AUDIO.destination);
+      o.start(t0 + d); o2.start(t0 + d); o.stop(t0 + d + l + 0.05); o2.stop(t0 + d + l + 0.05);
+    };
+    [[783.99, 0, .5], [987.77, .11, .5], [1174.66, .22, .55], [1567.98, .36, .9]].forEach(([f, d, l]) => cloche(f, d, l, 0.16));
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) accueilCache = Date.now();
+  else if (accueilCache && Date.now() - accueilCache > 30 * 60e3) { accueilFait = false; setTimeout(accueilPodium, 400); }
+});
+/* Après un envoi réussi, le classement bouge : on le relit (une fois, 15 s après le dernier envoi). */
+let podiumApresEnvoi = null;
+function podiumApresPhoto() { clearTimeout(podiumApresEnvoi); podiumApresEnvoi = setTimeout(() => chargerPodium(true), 15000); }
 </script>
 
 <script type="module">

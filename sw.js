@@ -93,6 +93,11 @@ async function noterEnvoyee(it) {
     d.items = d.items.filter(x => x.uuid !== it.uuid);
     d.items.push(Object.assign({}, it, { envoyeLe: new Date().toISOString() }));
     await ecrireCfg("dernier-envoi", d);
+    /* Journal des envois, comme la page (10 jours, 200 lignes). */
+    const lim = Date.now() - 10 * 864e5;
+    const j = ((await lire(CFG, "journal-envois")) || []).filter(x => x.uuid !== it.uuid && Date.parse(x.t) > lim);
+    j.push({ uuid: it.uuid, code: it.site_code, h: it.horodatage || "", t: new Date().toISOString() });
+    await ecrireCfg("journal-envois", j.slice(-200));
   } catch (e) {}
 }
 
