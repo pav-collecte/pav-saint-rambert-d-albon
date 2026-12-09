@@ -1,7 +1,7 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-12-09T12:04:44Z",
+ "maj": "2026-12-09T17:04:21Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
  "referentiel": [
   {
@@ -634,6 +634,46 @@
    "personneVisible": false,
    "plaqueLisible": false,
    "agent": ""
+  },
+  {
+   "uuid": "b69e306f-34d1-4559-a51f-7db507acbabe",
+   "ts": "2026-12-09T16:59:19.107Z",
+   "site": "SRAL-27",
+   "flux": "ordures_menageres",
+   "photo": "1ngElEYb1cphZiii_bqB72K1rHxbzizCl",
+   "inaccessible": false,
+   "vues": 2,
+   "dessus": 0,
+   "bloquees": 0,
+   "pleines": 0,
+   "depotSol": true,
+   "sacs": 8,
+   "cause": "indetermine",
+   "confiance": 0.5,
+   "texte": "Photo de nuit : deux colonnes semi-enterrées à dôme gris foncé (flux supposé ordures ménagères, contenants attendus inconnus), rien posé sur les dômes ; environ 8 sacs bleus et noirs au pied, plus quelques détritus. [agent : sale]",
+   "personneVisible": false,
+   "plaqueLisible": false,
+   "agent": "sale"
+  },
+  {
+   "uuid": "b69e306f-34d1-4559-a51f-7db507acbabe",
+   "ts": "2026-12-09T16:59:19.107Z",
+   "site": "SRAL-27",
+   "flux": "verre",
+   "photo": "1ngElEYb1cphZiii_bqB72K1rHxbzizCl",
+   "inaccessible": false,
+   "vues": 1,
+   "dessus": 0,
+   "bloquees": 0,
+   "pleines": 1,
+   "depotSol": false,
+   "sacs": 0,
+   "cause": "saturation",
+   "confiance": 0,
+   "texte": "Conteneur signalé plein par l'agent, non visible sur la photo. [agent : plein] [agent : sale]",
+   "personneVisible": false,
+   "plaqueLisible": false,
+   "agent": "plein,sale"
   }
  ]
 }
