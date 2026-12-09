@@ -1616,7 +1616,13 @@ function rendre() {
        « Prendre une photo » qui renvoie vers une liste est un mensonge, et
        l'agent appuie deux fois avant de comprendre. */
     $("shoot-lbl").textContent = "Choisir un point de collecte";
-    $("hint").textContent = "Aucun point reconnu par le GPS. Choisis-le pour pouvoir photographier.";
+    { const r = position && !demo ? identifierSite(position) : null, p = r && (r.candidats || [])[0];
+      $("hint").textContent = r && r.statut === "hors_zone" && p
+        ? `Ton GPS fonctionne (±${position.precision_m} m), mais aucun point de collecte n'est à moins de ${RAYON_M} m : le plus proche est « ${p.site.nom} » à ${p.d} m. Choisis le point dans la liste`
+          + (estAdminSur() ? ", ou crée-le avec « Nouveau point » plus bas." : ".")
+        : r && r.statut === "precision_insuffisante" ? `GPS encore imprécis (±${position.precision_m} m) : attends quelques secondes à découvert, ou choisis le point dans la liste.`
+        : !position && !demo ? "GPS en cours d'acquisition… En attendant, tu peux choisir le point dans la liste."
+        : "Aucun point reconnu par le GPS. Choisis-le pour pouvoir photographier."; }
   }
   /* La bascule des pictogrammes passe par une classe, pas par .hidden :
      SVGElement n'a pas cette propriété, l'affectation ne posait aucun
@@ -1723,14 +1729,19 @@ function suivreProche() {
 function majGps() {
   try { suivreProche(); } catch {}
   if (demo) { $("gps-txt").textContent = "Mode démo — position simulée sur " + (courant ? courant.code : "—"); return; }
-  if (!position) { $("gps-txt").textContent = "GPS en cours d'acquisition"; return; }
+  if (!position) { $("gps-txt").textContent = "📍 GPS en cours d'acquisition… (premier point en quelques secondes, à découvert)"; return; }
   const r = identifierSite(position);
   /* « 0 m du point » n'a de sens que si le point affiché est bien celui que le
      GPS a reconnu. En désaccord, la distance irait au point du GPS et ferait
      croire qu'on est devant celui de l'écran. */
   const memePoint = r.statut === "ok" && courant && courant.code === r.site.code;
-  $("gps-txt").textContent = `${position.lat.toFixed(5)}, ${position.lon.toFixed(5)} · ±${position.precision_m} m`
-    + (memePoint ? ` · ${r.d} m du point` : "");
+  /* L'état du GPS dit clairement s'il fonctionne : sans point reconnu, l'agent croyait son GPS en panne. */
+  const proche = (r.candidats || [])[0];
+  $("gps-txt").textContent = (r.statut === "precision_insuffisante" ? `📍 GPS imprécis (±${position.precision_m} m) : mets-toi à découvert`
+      : `📍 GPS OK · ±${position.precision_m} m`)
+    + (memePoint ? ` · ${r.d} m du point`
+      : r.statut === "hors_zone" && proche ? ` · aucun point à moins de ${RAYON_M} m (le plus proche : ${proche.site.nom.replace(/^Îlot\s+/i, "")}, ${proche.d} m)` : "")
+    + ` · ${position.lat.toFixed(5)}, ${position.lon.toFixed(5)}`;
 
   /* Point que le GPS reconnaissait au moment du choix à la main : tant que l'agent n'a
      pas rejoint un AUTRE point, son choix tient (il peut viser un îlot voisin exprès). */
@@ -2164,7 +2175,9 @@ function rendreImport(trop = 0) {
      les autres sont déjà enregistrées quand il s'affiche. */
   let t = place
     ? `${place} photo${place > 1 ? "s" : ""} sur ${n} placée${place > 1 ? "s" : ""}, reste ${n - place}`
-    : `${n} photo${n > 1 ? "s" : ""} sans point : ni position dans le fichier, ni point à l'écran`;
+    : aImporter.some(x => x.exif && x.exif.lat !== null)
+      ? `${n} photo${n > 1 ? "s" : ""} hors des points connus : la position est dans la photo, mais aucun point n'est à moins de ${RAYON_M} m`
+      : `${n} photo${n > 1 ? "s" : ""} sans point : ni position dans le fichier, ni point à l'écran`;
   if (trop > 0) t += ` (${trop} photo${trop > 1 ? "s" : ""} au-delà de ${MAX_LOT} ignorée${trop > 1 ? "s" : ""})`;
   $("imp-t").textContent = t;
   $("imp-tout").innerHTML = `<option value="">— choisir un point —</option>` +
@@ -2178,10 +2191,14 @@ function rendreImport(trop = 0) {
     const vign = x.url
       ? `<img src="${x.url}" alt="" width="54" height="54" loading="lazy" decoding="async">`
       : `<span class="imp-v" aria-hidden="true">?</span>`;
+    const nv = !x.site && x.exif && x.exif.lat !== null && estAdminSur()
+      ? (IMPNV.i === i ? formImportNouveau(x)
+        : `<button type="button" class="second" data-impnv-ouvrir="${i}" style="margin-top:6px;width:100%">📍 ${ADMIN.init === false ? "Proposer un nouveau point ici" : "Créer un point ici"}</button>`)
+      : "";
     return `<div class="imp-i${x.site ? " auto" : ""}">${vign}` +
       `<div class="imp-c"><span class="imp-h">${info}</span>` +
       `<select data-i="${i}"><option value="">— choisir le point —</option>${opts(x.site)}</select>` +
-      `</div></div>`;
+      nv + `</div></div>`;
   }).join("");
   $("import").hidden = false;
   // On ne remonte la liste qu'à son ouverture : pas à chaque choix de point.
@@ -2220,6 +2237,19 @@ $("imp-list").addEventListener("change", e => {
 /* Le raccourci qui manquait : importer les photos d'un autre îlot sans devoir
    d'abord changer le point affiché à l'écran. Un choix explicite ici l'emporte
    sur tout le reste, y compris sur une reconnaissance GPS. */
+$("imp-list").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.impnvOuvrir !== undefined) {
+    IMPNV.i = +b.dataset.impnvOuvrir; IMPNV.u = {}; rendreImport(-1);
+    const x = aImporter[IMPNV.i];
+    nomDeRue(x.exif.lat, x.exif.lon).then(n => { const z = $("impnv-nom"); if (z) { if (!z.value && n) z.value = n; z.placeholder = "nom du point"; } });
+    return;
+  }
+  const f = b.dataset.ip || b.dataset.im;
+  if (f) { IMPNV.u[f] = Math.max(0, Math.min(20, (IMPNV.u[f] || 0) + (b.dataset.ip ? 1 : -1))); const o = $("imp-list").querySelector(`output[data-io="${f}"]`); if (o) o.textContent = IMPNV.u[f]; return; }
+  if (b.dataset.impnv === "non") { IMPNV.i = -1; IMPNV.u = {}; rendreImport(-1); return; }
+  if (b.dataset.impnv === "ok") creerDepuisImport();
+});
 $("imp-tout").addEventListener("change", e => {
   const site = SITES.find(x => x.code === e.target.value);
   if (!site) return;
@@ -2761,7 +2791,7 @@ if (!navigator.geolocation) {
       // Erreur APRÈS une première position : signal momentanément perdu.
       // On garde le point en cours et on le dit, sans rien basculer.
       if (!premiere) {
-        $("gps-txt").textContent = "Signal GPS momentanément indisponible — le point reste celui affiché";
+        $("gps-txt").textContent = "📍 Signal GPS momentanément perdu — le point reste celui affiché";
         return;
       }
       premiere = false;
@@ -3261,6 +3291,74 @@ rendreAVerifier(true);
    l'initialisation (avant clôture : inclus au forfait). Après la clôture, un
    nouveau point passe par la mairie (devis, accord du maire) et la console. */
 const NOUV = { ouvert: false, envoi: false, u: {}, info: "" };
+/* Administrateur terrain de cette commune (déclaré plus bas ; le premier rendu peut arriver avant). */
+function estAdminSur() { try { return estAdmin(); } catch { return false; } }
+/* Nom de rue d'une position (Base Adresse Nationale), pour préremplir le nom d'un nouveau point. */
+async function nomDeRue(lat, lon) {
+  try {
+    const r = await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${lon}&lat=${lat}&limit=1`);
+    const j = await r.json(), p = j && j.features && j.features[0] && j.features[0].properties;
+    return p ? String(p.street || p.name || "").replace(/^\d+\s*(bis|ter)?\s*/i, "").slice(0, 60) : "";
+  } catch { return ""; }
+}
+/* Point proposé (« à vérifier ») : ajouté ici pour pouvoir y rattacher les photos tout de suite. */
+function ajouterPropose(site) {
+  site.nom = site.nom + " (proposé)";
+  if (!SITES.some(x => x.code === site.code)) SITES.push(site);
+  try { rendre(); } catch {}
+}
+/* Import : photo dont la position GPS ne correspond à aucun point. Un administrateur terrain crée le
+   point à la position de la photo (initialisation) ou le propose à la mairie (après clôture), et la
+   photo — avec celles de la même rafale — y est rattachée. */
+const IMPNV = { i: -1, u: {}, envoi: false };
+function formImportNouveau(x) {
+  const prop = ADMIN.init === false;
+  return `<div class="av-f" style="margin-top:8px"><label class="av-l" for="impnv-nom">Nom du point (rue, place…)</label><input class="av-nom" id="impnv-nom" type="text" maxlength="60" autocomplete="off" placeholder="recherche de la rue…">`
+    + `<span class="av-l">Conteneurs présents</span>`
+    + fluxNouveau().map(f => `<div class="av-n"><span>${esc(nomFlux(f))}</span><button type="button" data-im="${esc(f)}">−</button><output data-io="${esc(f)}">${IMPNV.u[f] || 0}</output><button type="button" data-ip="${esc(f)}">+</button></div>`).join("")
+    + `<p class="av-d" id="impnv-msg">Position : celle de la photo (${x.exif.lat.toFixed(5)}, ${x.exif.lon.toFixed(5)}).</p>`
+    + `<button type="button" class="av-ok" data-impnv="ok">${prop ? "Proposer ce point et y mettre la photo" : "Créer ce point et y mettre la photo"}</button>`
+    + `<button type="button" class="av-ko" data-impnv="non">Annuler</button></div>`;
+}
+async function creerDepuisImport() {
+  const x = aImporter[IMPNV.i]; if (!x || IMPNV.envoi) return;
+  const dire = t => { const m = $("impnv-msg"); if (m) m.textContent = t; };
+  const url = urlTerrain();
+  if (!url || !CODE) { dire("Pas de serveur ou pas de code d'accès."); return; }
+  if (!navigator.onLine) { dire("Pas de réseau : réessaie quand le téléphone capte."); return; }
+  const nom = String(($("impnv-nom") || {}).value || "").replace(/[<>]/g, "").trim().slice(0, 60);
+  if (!nom) { dire("Indique un nom pour ce point."); return; }
+  const u = {}; for (const [f, n] of Object.entries(IMPNV.u)) if (n > 0) u[f] = n;
+  if (!Object.keys(u).length) { dire("Indique au moins un conteneur."); return; }
+  const pos = { lat: x.exif.lat, lon: x.exif.lon };
+  const proche = SITES.map(s => ({ s, d: Math.round(distance(pos, s)) })).filter(z => isFinite(z.d)).sort((a, b) => a.d - b.d)[0];
+  if (proche && proche.d < 20 && !confirm(`« ${proche.s.nom} » est déjà à ${proche.d} m de cette photo.\n\nCréer quand même un nouveau point ?`)) return;
+  const act = ADMIN.init === false ? "proposer" : "creer";
+  IMPNV.envoi = true; dire("Envoi…");
+  try {
+    const fd = new FormData();
+    fd.append("code", CODE); fd.append("commune", (CONF.commune && CONF.commune.nom) || "");
+    fd.append("action", act); fd.append("site_code", ""); fd.append("nom", nom);
+    fd.append("lat", pos.lat); fd.append("lon", pos.lon); fd.append("unites", JSON.stringify(u));
+    const r = await fetch(url, { method: "POST", body: fd });
+    let j = null; try { j = await r.json(); } catch {}
+    const code = j && (j.site_code || j.code);
+    if (!r.ok || !j || !j.ok || !code) { dire((j && (j.motif || j.erreur || j.message)) || `Le serveur a répondu ${r.status} : réessaie plus tard.`); return; }
+    const site = { code, nom: j.nom || nom, lat: pos.lat, lon: pos.lon, postes: u };
+    if (act === "creer") retenirValide(code, site); else ajouterPropose(site);
+    const ici = SITES.find(s => s.code === code) || site, t0 = x.quand.getTime();
+    aImporter.forEach(y => {
+      if (y.site) return;
+      const memeLieu = y.exif && y.exif.lat !== null && distance({ lat: y.exif.lat, lon: y.exif.lon }, pos) < 60;
+      if (y === x || memeLieu || (y.exif.lat === null && Math.abs(y.quand.getTime() - t0) <= RAFALE_MIN * 60000)) { y.site = ici; y.note = "nouveau point"; }
+    });
+    IMPNV.i = -1; IMPNV.u = {};
+    try { dire2(`${ici.nom} (${code}) ${act === "creer" ? "créé" : "proposé à la mairie"} : photo rattachée.`); } catch {}
+    viderPlaces();
+  } catch { dire("Réseau indisponible : réessaie dans un instant."); }
+  finally { IMPNV.envoi = false; }
+}
+function dire2(t) { try { const h = $("hint"); if (h) h.textContent = "📍 " + t; } catch {} }
 function fluxNouveau() {
   const f = new Set();
   for (const s of SITES) for (const k of Object.keys((s && s.postes) || {})) f.add(k);
@@ -3271,7 +3369,7 @@ function fluxNouveau() {
 const nvDire = t => { const m = $("nv-msg"); if (m) m.textContent = t; };
 function rendreNouveau() {
   const box = $("nouv"); if (!box) return;
-  const ok = estAdmin() && ADMIN.init !== false;
+  const ok = estAdmin();
   box.hidden = !ok;
   if (!ok) { NOUV.ouvert = false; box.dataset.etat = ""; return; }
   const etat = NOUV.ouvert ? "o" : "f" + NOUV.info;
@@ -3279,7 +3377,8 @@ function rendreNouveau() {
   box.dataset.etat = etat;
   if (!NOUV.ouvert) {
     box.innerHTML = `<button type="button" class="nv-b" data-nv="ouvrir" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ic-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M9.6 8.3h4.8M10.2 8.3l.4 4.4h2.8l.4-4.4M11.2 7.2h1.6"/></svg>+ Nouveau point ici</button>`
-      + (NOUV.info ? `<p class="nv-i">${esc(NOUV.info)}</p>` : `<p class="av-s">Initialisation : crée un point de collecte là où tu te trouves.</p>`);
+      + (NOUV.info ? `<p class="nv-i">${esc(NOUV.info)}</p>` : ADMIN.init !== false ? `<p class="av-s">Initialisation : crée un point de collecte là où tu te trouves.</p>`
+        : `<p class="av-s">Un point de collecte manque ? Propose-le à la mairie : il est créé « à vérifier », puis validé depuis la console.</p>`);
     return;
   }
   box.innerHTML = `<div class="av-f"><label class="av-l" for="nv-nom">Nom du point (rue, place, quartier…)</label><input class="av-nom" id="nv-nom" type="text" maxlength="60" autocomplete="off"><span class="av-l">Conteneurs présents</span>`
@@ -3288,7 +3387,7 @@ function rendreNouveau() {
       + `<output data-nn="${esc(f)}">${NOUV.u[f] || 0}</output>`
       + `<button type="button" data-np="${esc(f)}" aria-label="Un conteneur ${esc(nomFlux(f))} de plus">+</button></div>`).join("")
     + `<p class="av-d" id="nv-msg">La position enregistrée sera celle du téléphone : place-toi devant les conteneurs.</p>`
-    + `<button type="button" class="av-ok" data-nv="creer">Créer ce point ici</button>`
+    + `<button type="button" class="av-ok" data-nv="creer">${ADMIN.init !== false ? "Créer ce point ici" : "Proposer ce point à la mairie"}</button>`
     + `<button type="button" class="av-ko" data-nv="annuler">Annuler</button></div>`;
 }
 function positionPrecise() {
@@ -3322,7 +3421,8 @@ async function creerNouveau() {
     const fd = new FormData();
     fd.append("code", CODE);
     fd.append("commune", (CONF.commune && CONF.commune.nom) || "");
-    fd.append("action", "creer");
+    const act = ADMIN.init !== false ? "creer" : "proposer";
+    fd.append("action", act);
     fd.append("site_code", "");
     fd.append("nom", nom);
     fd.append("lat", pos.lat); fd.append("lon", pos.lon); fd.append("precision_m", pos.precision_m);
@@ -3333,8 +3433,13 @@ async function creerNouveau() {
     const code = j && (j.site_code || j.code);
     if (!r.ok || !j || !j.ok || !code) { nvDire((j && j.motif) || `Le serveur a répondu ${r.status} : réessaie plus tard.`); return; }
     NOUV.ouvert = false; NOUV.u = {};
-    NOUV.info = `${j.nom || nom} (${code}) est créé et ajouté à la tournée : tu peux le photographier dès maintenant.`;
-    retenirValide(code, { code, nom: j.nom || nom, lat: pos.lat, lon: pos.lon, postes: u });
+    if (act === "creer") {
+      NOUV.info = `${j.nom || nom} (${code}) est créé et ajouté à la tournée : tu peux le photographier dès maintenant.`;
+      retenirValide(code, { code, nom: j.nom || nom, lat: pos.lat, lon: pos.lon, postes: u });
+    } else {
+      NOUV.info = `${j.nom || nom} (${code}) est proposé à la mairie (« à vérifier ») : tu peux déjà le photographier, la photo servira de preuve.`;
+      ajouterPropose({ code, nom: j.nom || nom, lat: pos.lat, lon: pos.lon, postes: u });
+    }
     rendreNouveau();
   } catch { nvDire("Réseau indisponible : réessaie dans un instant."); }
   finally { NOUV.envoi = false; }
@@ -3348,7 +3453,11 @@ $("nouv").addEventListener("click", e => {
     for (const o of $("nouv").querySelectorAll("output[data-nn]")) if (o.dataset.nn === f) o.textContent = NOUV.u[f];
     return;
   }
-  if (nv === "ouvrir") { NOUV.ouvert = true; NOUV.info = ""; rendreNouveau(); const i = $("nv-nom"); if (i) i.focus(); return; }
+  if (nv === "ouvrir") {
+    NOUV.ouvert = true; NOUV.info = ""; rendreNouveau(); const i = $("nv-nom"); if (i) i.focus();
+    if (position) nomDeRue(position.lat, position.lon).then(n => { const x = $("nv-nom"); if (x && !x.value && n) x.value = n; });
+    return;
+  }
   if (nv === "annuler") { NOUV.ouvert = false; NOUV.u = {}; rendreNouveau(); return; }
   if (nv === "creer") creerNouveau();
 });
