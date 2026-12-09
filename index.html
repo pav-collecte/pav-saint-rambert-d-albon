@@ -2103,6 +2103,9 @@ async function lireExif(file) {
       const m = brut.match(/(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
       if (m) date = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
     }
+    /* Certains téléphones écrivent une position 0, 0 quand le partage de la position est coupé
+       (ou le GPS pas encore prêt) : ce n'est pas une position, c'est « pas de position ». */
+    if (!isFinite(lat) || !isFinite(lon) || (Math.abs(lat) < 1e-4 && Math.abs(lon) < 1e-4)) { lat = null; lon = null; }
     return { lat, lon, date };
   } catch { return vide; }
 }
@@ -2191,9 +2194,9 @@ function rendreImport(trop = 0) {
     const vign = x.url
       ? `<img src="${x.url}" alt="" width="54" height="54" loading="lazy" decoding="async">`
       : `<span class="imp-v" aria-hidden="true">?</span>`;
-    const nv = !x.site && x.exif && x.exif.lat !== null && estAdminSur()
+    const nv = !x.site && estAdminSur() && (IMPNV.i === i ? IMPNV.pos : positionPhoto(x))
       ? (IMPNV.i === i ? formImportNouveau(x)
-        : `<button type="button" class="second" data-impnv-ouvrir="${i}" style="margin-top:6px;width:100%">📍 ${ADMIN.init === false ? "Proposer un nouveau point ici" : "Créer un point ici"}</button>`)
+        : `<button type="button" class="second" data-impnv-ouvrir="${i}" style="margin-top:6px;width:100%">📍 ${ADMIN.init === false ? "Proposer un nouveau point ici" : "Créer un point ici"}${positionPhoto(x).src === "téléphone" ? " (position du téléphone)" : ""}</button>`)
       : "";
     return `<div class="imp-i${x.site ? " auto" : ""}">${vign}` +
       `<div class="imp-c"><span class="imp-h">${info}</span>` +
@@ -2240,14 +2243,15 @@ $("imp-list").addEventListener("change", e => {
 $("imp-list").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.impnvOuvrir !== undefined) {
-    IMPNV.i = +b.dataset.impnvOuvrir; IMPNV.u = {}; rendreImport(-1);
-    const x = aImporter[IMPNV.i];
-    nomDeRue(x.exif.lat, x.exif.lon).then(n => { const z = $("impnv-nom"); if (z) { if (!z.value && n) z.value = n; z.placeholder = "nom du point"; } });
+    IMPNV.i = +b.dataset.impnvOuvrir; IMPNV.u = {}; IMPNV.pos = positionPhoto(aImporter[IMPNV.i]);
+    if (!IMPNV.pos) { IMPNV.i = -1; return; }
+    rendreImport(-1);
+    nomDeRue(IMPNV.pos.lat, IMPNV.pos.lon).then(n => { const z = $("impnv-nom"); if (z) { if (!z.value && n) z.value = n; z.placeholder = "nom du point"; } });
     return;
   }
   const f = b.dataset.ip || b.dataset.im;
   if (f) { IMPNV.u[f] = Math.max(0, Math.min(20, (IMPNV.u[f] || 0) + (b.dataset.ip ? 1 : -1))); const o = $("imp-list").querySelector(`output[data-io="${f}"]`); if (o) o.textContent = IMPNV.u[f]; return; }
-  if (b.dataset.impnv === "non") { IMPNV.i = -1; IMPNV.u = {}; rendreImport(-1); return; }
+  if (b.dataset.impnv === "non") { IMPNV.i = -1; IMPNV.u = {}; IMPNV.pos = null; rendreImport(-1); return; }
   if (b.dataset.impnv === "ok") creerDepuisImport();
 });
 $("imp-tout").addEventListener("change", e => {
@@ -3310,13 +3314,20 @@ function ajouterPropose(site) {
 /* Import : photo dont la position GPS ne correspond à aucun point. Un administrateur terrain crée le
    point à la position de la photo (initialisation) ou le propose à la mairie (après clôture), et la
    photo — avec celles de la même rafale — y est rattachée. */
-const IMPNV = { i: -1, u: {}, envoi: false };
+const IMPNV = { i: -1, u: {}, envoi: false, pos: null };
+/* Position pour créer un point depuis une photo : celle enregistrée dans la photo ; à défaut (position
+   retirée par le téléphone), celle du téléphone, si la photo a moins d'une heure et le GPS est précis. */
+function positionPhoto(x) {
+  if (x.exif && x.exif.lat !== null) return { lat: x.exif.lat, lon: x.exif.lon, src: "photo" };
+  if (position && !demo && position.precision_m <= 50 && Date.now() - x.quand.getTime() < 3600e3) return { lat: position.lat, lon: position.lon, src: "téléphone", precision_m: position.precision_m };
+  return null;
+}
 function formImportNouveau(x) {
   const prop = ADMIN.init === false;
   return `<div class="av-f" style="margin-top:8px"><label class="av-l" for="impnv-nom">Nom du point (rue, place…)</label><input class="av-nom" id="impnv-nom" type="text" maxlength="60" autocomplete="off" placeholder="recherche de la rue…">`
     + `<span class="av-l">Conteneurs présents</span>`
     + fluxNouveau().map(f => `<div class="av-n"><span>${esc(nomFlux(f))}</span><button type="button" data-im="${esc(f)}">−</button><output data-io="${esc(f)}">${IMPNV.u[f] || 0}</output><button type="button" data-ip="${esc(f)}">+</button></div>`).join("")
-    + `<p class="av-d" id="impnv-msg">Position : celle de la photo (${x.exif.lat.toFixed(5)}, ${x.exif.lon.toFixed(5)}).</p>`
+    + `<p class="av-d" id="impnv-msg">Position : ${IMPNV.pos.src === "photo" ? "celle de la photo" : "celle du téléphone (la photo n'en contient pas) : reste devant les conteneurs"} (${IMPNV.pos.lat.toFixed(5)}, ${IMPNV.pos.lon.toFixed(5)}).</p>`
     + `<button type="button" class="av-ok" data-impnv="ok">${prop ? "Proposer ce point et y mettre la photo" : "Créer ce point et y mettre la photo"}</button>`
     + `<button type="button" class="av-ko" data-impnv="non">Annuler</button></div>`;
 }
@@ -3330,7 +3341,8 @@ async function creerDepuisImport() {
   if (!nom) { dire("Indique un nom pour ce point."); return; }
   const u = {}; for (const [f, n] of Object.entries(IMPNV.u)) if (n > 0) u[f] = n;
   if (!Object.keys(u).length) { dire("Indique au moins un conteneur."); return; }
-  const pos = { lat: x.exif.lat, lon: x.exif.lon };
+  const pos = IMPNV.pos && IMPNV.pos.src === "téléphone" && position && position.precision_m <= 50 ? { lat: position.lat, lon: position.lon } : IMPNV.pos;
+  if (!pos) { dire("Pas de position : ni dans la photo, ni GPS précis sur le téléphone."); return; }
   const proche = SITES.map(s => ({ s, d: Math.round(distance(pos, s)) })).filter(z => isFinite(z.d)).sort((a, b) => a.d - b.d)[0];
   if (proche && proche.d < 20 && !confirm(`« ${proche.s.nom} » est déjà à ${proche.d} m de cette photo.\n\nCréer quand même un nouveau point ?`)) return;
   const act = ADMIN.init === false ? "proposer" : "creer";
@@ -3352,7 +3364,7 @@ async function creerDepuisImport() {
       const memeLieu = y.exif && y.exif.lat !== null && distance({ lat: y.exif.lat, lon: y.exif.lon }, pos) < 60;
       if (y === x || memeLieu || (y.exif.lat === null && Math.abs(y.quand.getTime() - t0) <= RAFALE_MIN * 60000)) { y.site = ici; y.note = "nouveau point"; }
     });
-    IMPNV.i = -1; IMPNV.u = {};
+    IMPNV.i = -1; IMPNV.u = {}; IMPNV.pos = null;
     try { dire2(`${ici.nom} (${code}) ${act === "creer" ? "créé" : "proposé à la mairie"} : photo rattachée.`); } catch {}
     viderPlaces();
   } catch { dire("Réseau indisponible : réessaie dans un instant."); }
