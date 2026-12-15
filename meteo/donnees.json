@@ -1,7 +1,7 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-12-15T10:49:20Z",
+ "maj": "2026-12-15T11:04:17Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
  "referentiel": [
   {
@@ -874,6 +874,26 @@
    "personneVisible": false,
    "plaqueLisible": false,
    "agent": "plein,sale"
+  },
+  {
+   "uuid": "437c759b-a3e7-4d37-a5d8-7366c9e272d2",
+   "ts": "2026-12-15T10:49:46.800Z",
+   "site": "SRAL-26",
+   "flux": "ordures_menageres",
+   "photo": "1iHy_6i__kIps4wv7x3HpPuwHtrisrAGB",
+   "inaccessible": false,
+   "vues": 1,
+   "dessus": 0,
+   "bloquees": 0,
+   "pleines": 0,
+   "depotSol": true,
+   "sacs": 2,
+   "cause": "indetermine",
+   "confiance": 0.75,
+   "texte": "Une colonne semi-enterrée à dôme gris est visible, sans déchet posé dessus ni visible dans les trappes ; deux sacs noirs fermés sont posés au sol à son pied, ce qui ne permet pas de trancher sur le remplissage. [agent : sale]",
+   "personneVisible": false,
+   "plaqueLisible": false,
+   "agent": "sale"
   }
  ]
 }
