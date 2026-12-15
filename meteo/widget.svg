@@ -21,10 +21,10 @@
 <text x="45" y="144" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13.5" fill="#1A1F1C">Avenue du Docteur Lucien Steinberg</text>
 <text x="545" y="144" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6A716B">Point noir</text>
 <line x1="15" y1="154" x2="545" y2="154" stroke="#D8DCD7" stroke-width="1"/>
-<rect x="15" y="159" width="21" height="21" rx="6" fill="#d7a208"/>
-<text x="25.5" y="174" text-anchor="middle" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#fff">C</text>
+<rect x="15" y="159" width="21" height="21" rx="6" fill="#74a524"/>
+<text x="25.5" y="174" text-anchor="middle" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#fff">B</text>
 <text x="45" y="174" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13.5" fill="#1A1F1C">Route de Sablons — boulodrome</text>
-<text x="545" y="174" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6A716B">Moyen</text>
+<text x="545" y="174" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6A716B">Bon</text>
 <line x1="15" y1="184" x2="545" y2="184" stroke="#D8DCD7" stroke-width="1"/>
 <rect x="15" y="189" width="21" height="21" rx="6" fill="#1b7a3e"/>
 <text x="25.5" y="204" text-anchor="middle" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#fff">A</text>
