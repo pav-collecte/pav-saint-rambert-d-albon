@@ -1,7 +1,7 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-12-17T07:49:17Z",
+ "maj": "2026-12-17T19:49:49Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
  "referentiel": [
   {
@@ -425,6 +425,94 @@
    "nom": "Rue du Terraly",
    "lat": 45.299191,
    "lon": 4.817872,
+   "flux": "textile",
+   "nbUnites": 1
+  },
+  {
+   "site": "SRAL-25",
+   "nom": "Avenue de Lyon",
+   "lat": 45.299007,
+   "lon": 4.811032,
+   "flux": "ordures_menageres",
+   "nbUnites": 2
+  },
+  {
+   "site": "SRAL-25",
+   "nom": "Avenue de Lyon",
+   "lat": 45.299007,
+   "lon": 4.811032,
+   "flux": "papier",
+   "nbUnites": 1
+  },
+  {
+   "site": "SRAL-27",
+   "nom": "Avenue de Lyon",
+   "lat": 45.29907,
+   "lon": 4.811082,
+   "flux": "verre",
+   "nbUnites": 2
+  },
+  {
+   "site": "SRAL-26",
+   "nom": "Route de Sablons — boulodrome",
+   "lat": 45.299045,
+   "lon": 4.811065,
+   "flux": "ordures_menageres",
+   "nbUnites": 2
+  },
+  {
+   "site": "SRAL-19",
+   "nom": "Chemin de Milan",
+   "lat": 45.286083,
+   "lon": 4.816297,
+   "flux": "ordures_menageres",
+   "nbUnites": 2
+  },
+  {
+   "site": "SRAL-17",
+   "nom": "Le Clos de Milan",
+   "lat": 45.281299,
+   "lon": 4.819569,
+   "flux": "ordures_menageres",
+   "nbUnites": 3
+  },
+  {
+   "site": "SRAL-17",
+   "nom": "Le Clos de Milan",
+   "lat": 45.281299,
+   "lon": 4.819569,
+   "flux": "emballages",
+   "nbUnites": 1
+  },
+  {
+   "site": "SRAL-17",
+   "nom": "Le Clos de Milan",
+   "lat": 45.281299,
+   "lon": 4.819569,
+   "flux": "verre",
+   "nbUnites": 1
+  },
+  {
+   "site": "SRAL-17",
+   "nom": "Le Clos de Milan",
+   "lat": 45.281299,
+   "lon": 4.819569,
+   "flux": "papier",
+   "nbUnites": 1
+  },
+  {
+   "site": "SRAL-17",
+   "nom": "Le Clos de Milan",
+   "lat": 45.281299,
+   "lon": 4.819569,
+   "flux": "carton",
+   "nbUnites": 1
+  },
+  {
+   "site": "SRAL-17",
+   "nom": "Le Clos de Milan",
+   "lat": 45.281299,
+   "lon": 4.819569,
    "flux": "textile",
    "nbUnites": 1
   }
