@@ -1,7 +1,7 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-12-16T11:34:24Z",
+ "maj": "2026-12-17T07:49:17Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
  "referentiel": [
   {
@@ -1050,6 +1050,66 @@
    "personneVisible": false,
    "plaqueLisible": false,
    "agent": ""
+  },
+  {
+   "uuid": "1e07c198-1f14-4bdd-a3aa-e55da69670f4",
+   "ts": "2026-12-17T07:34:52.272Z",
+   "site": "SRAL-22",
+   "flux": "ordures_menageres",
+   "photo": "1tvHOrbHKvvbn9EnWDQROE4en84nYgLh7",
+   "inaccessible": false,
+   "vues": 1,
+   "dessus": 0,
+   "bloquees": 0,
+   "pleines": 1,
+   "depotSol": true,
+   "sacs": 8,
+   "cause": "indetermine",
+   "confiance": 0.6,
+   "texte": "Colonne semi-enterrée à dôme gris dont le flux est présumé (ordures ménagères, aucun marquage lisible) ; aucun déchet posé dessus ni visible dans l'ouverture, mais environ 6 sacs noirs/bleus au pied et 2 cartons aplatis, plus des détritus épars. Une seconde colonne est coupée par le bord droit du cadre et n'est pas comptée. [agent : plein] [agent : sale]",
+   "personneVisible": false,
+   "plaqueLisible": false,
+   "agent": "plein,sale"
+  },
+  {
+   "uuid": "a24664a2-31ee-47c1-8111-51e3a65b083c",
+   "ts": "2026-12-17T07:35:11.045Z",
+   "site": "SRAL-22",
+   "flux": "ordures_menageres",
+   "photo": "1BH4vMt8jDNsNEwoTahM_Pjyqvyq2Ns9t",
+   "inaccessible": false,
+   "vues": 2,
+   "dessus": 0,
+   "bloquees": 0,
+   "pleines": 1,
+   "depotSol": true,
+   "sacs": 5,
+   "cause": "incivilite",
+   "confiance": 0.5,
+   "texte": "Deux colonnes enterrées à dôme gris (flux présumé ordures ménagères, non certain), rien posé sur les dômes; au pied, deux grands cartons non pliés, un sac bleu, une cagette verte et des cartons à plat. [agent : plein] [agent : sale]",
+   "personneVisible": false,
+   "plaqueLisible": false,
+   "agent": "plein,sale"
+  },
+  {
+   "uuid": "a24664a2-31ee-47c1-8111-51e3a65b083c",
+   "ts": "2026-12-17T07:35:11.045Z",
+   "site": "SRAL-22",
+   "flux": "carton",
+   "photo": "1BH4vMt8jDNsNEwoTahM_Pjyqvyq2Ns9t",
+   "inaccessible": false,
+   "vues": 1,
+   "dessus": 0,
+   "bloquees": 0,
+   "pleines": 1,
+   "depotSol": false,
+   "sacs": 0,
+   "cause": "saturation",
+   "confiance": 0,
+   "texte": "Conteneur signalé plein par l'agent, non visible sur la photo. [agent : plein] [agent : sale]",
+   "personneVisible": false,
+   "plaqueLisible": false,
+   "agent": "plein,sale"
   }
  ]
 }
