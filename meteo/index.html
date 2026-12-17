@@ -1501,6 +1501,17 @@ Promise.all([
   .then(([cfg,,d])=>{
     const n=normaliser(d);
     REF=n.REF; OBS=n.OBS;
+    /* ?autour=lat,lon,mètres : la même page limitée aux points de tri d'un quartier
+       (« Mon quartier » du référent dans l'appli de la mairie, 15/12). */
+    const zq=(new URL(location.href).searchParams.get('autour')||'').split(',').map(Number);
+    if(zq.length===3&&zq.every(Number.isFinite)&&Math.abs(zq[0])<=90&&Math.abs(zq[1])<=180&&zq[2]>0&&zq[2]<=20000){
+      const k=Math.PI/180, loin=r=>{const a=Math.sin((r.lat-zq[0])*k/2)**2+Math.cos(zq[0]*k)*Math.cos(r.lat*k)*Math.sin((r.lon-zq[1])*k/2)**2;return 2*6371000*Math.asin(Math.sqrt(a));};
+      const garde=new Set(REF.filter(r=>Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&loin(r)<=zq[2]).map(r=>r.site));
+      REF=REF.filter(r=>garde.has(r.site)); OBS=OBS.filter(o=>garde.has(o.site));
+      document.querySelector('header h1').textContent='Météo de mon quartier';
+      const gc=document.getElementById('global-commune'); if(gc) gc.hidden=true;
+      document.documentElement.classList.add('quartier');
+    }
     if(cfg.alertes&&Number(cfg.alertes.joursSansReleve)>0) JOURS_ALERTE=Number(cfg.alertes.joursSansReleve);
     if(cfg.meteo&&Number(cfg.meteo.seuilGrandeVille)>0) SEUIL_GV=Number(cfg.meteo.seuilGrandeVille);
     document.getElementById('m-commune').textContent=libelleCommune(n.commune,n.departement);

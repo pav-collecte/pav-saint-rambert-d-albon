@@ -155,6 +155,24 @@ font-size: .78rem; font-weight: 600; min-height: 34px; }
 .point h1 { font-size: 1.45rem; font-weight: 600; margin: 0; text-wrap: balance; line-height: 1.2; }
 .code { font-family: var(--font-mono); font-size: .9rem; color: var(--muted); }
 .gps { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Flèche directrice : grand rond avec la flèche vers le point, distance à côté. */
+.fleche { display: flex; align-items: center; gap: 14px; margin: 10px 0 4px; padding: 10px 14px; width: 100%;
+  background: color-mix(in srgb, var(--ok) 8%, var(--surface)); border: 1px solid var(--line); border-radius: 14px;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.fleche[hidden] { display: none; }
+.fl-rond { position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--surface);
+  border: 2px solid var(--line); display: grid; place-items: center; }
+.fl-rond svg { width: 46px; height: 46px; fill: var(--ok); transition: transform .25s ease-out; }
+.fl-rond em { position: absolute; top: -3px; left: 50%; transform: translateX(-50%); font: 700 .62rem/1 var(--font-label, sans-serif);
+  font-style: normal; color: var(--muted); background: var(--surface); padding: 0 3px; }
+.fleche.boussole .fl-rond em { display: none; }
+.fleche.ici .fl-rond { border-color: var(--ok); animation: fl-ici 1.4s ease-out infinite; }
+.fleche.ici .fl-rond svg { transform: none !important; }
+@keyframes fl-ici { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.fl-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fl-txt b { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fl-txt i { font-style: normal; font-size: .85rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .fl-rond svg { transition: none; } .fleche.ici .fl-rond { animation: none; } }
 .flux { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chip {
   font-family: var(--font-label); text-transform: uppercase; letter-spacing: .05em;
@@ -729,6 +747,12 @@ fois confirmés sur place par un agent. Masqué quand il n'y en a pas. -->
     <h1 id="site-nm">—</h1>
     <span class="code" id="site-cd"></span>
     <div class="flux" id="site-flux"></div>
+    <!-- Flèche directrice (17/12, demande sixtine : dans une grande ville, on ne voit pas
+         le point même à côté). Montre la direction et la distance du point affiché. -->
+    <button type="button" class="fleche" id="fleche" hidden>
+      <span class="fl-rond"><svg id="fl-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 47 52 32 42 17 52Z"/></svg><em id="fl-n" aria-hidden="true">N</em></span>
+      <span class="fl-txt"><b id="fl-d">—</b><i id="fl-t"></i></span>
+    </button>
     <button type="button" class="mes-ph" id="mes-ph" hidden></button>
     <div class="aller" id="aller" hidden><button type="button" id="aller-go">Y aller</button><button type="button" id="aller-copier">Copier les coordonnées</button><span class="adr" id="aller-adr"></span></div>
     <span class="gps" id="gps-txt">GPS en cours d'acquisition</span>
@@ -1563,7 +1587,71 @@ document.addEventListener("click", (e) => {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(fini, () => prompt("Coordonnées du point :", texte));
   else prompt("Coordonnées du point :", texte);
 });
+/* ── flèche directrice ─────────────────────────────────────────────────── */
+/* Direction et distance du point affiché. Avec la boussole du téléphone, la flèche
+   montre où aller en tenant le téléphone devant soi ; sans boussole, elle se cale sur
+   le sens de la marche (GPS), et à l'arrêt elle est orientée nord en haut (repère N).
+   iPhone : la boussole demande une autorisation, donnée par un appui sur la flèche.
+   Désactivable par commune : config.json "fleche": false. */
+const capVers = (a, b) => {
+  const f1 = rad(a.lat), f2 = rad(b.lat), dl = rad(b.lon - a.lon);
+  const y = Math.sin(dl) * Math.cos(f2), x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+};
+const SENS = ["au nord", "au nord-est", "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest"];
+let CAP_TEL = null, CAP_TEL_T = 0, FL_ROT = 0, FL_RAF = 0, FL_IOS_DEMANDE = false;
+const FL_IOS = typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
+function surOrientation(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading;
+  else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;
+  if (h === null) return;
+  const ang = (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : (window.orientation || 0);
+  CAP_TEL = (h + ang + 360) % 360; CAP_TEL_T = Date.now();
+  if (!FL_RAF) FL_RAF = requestAnimationFrame(() => { FL_RAF = 0; majFleche(); });
+}
+function ecouterBoussole() {
+  if ("ondeviceorientationabsolute" in window) window.addEventListener("deviceorientationabsolute", surOrientation);
+  else window.addEventListener("deviceorientation", surOrientation);
+}
+/* Écoute tout de suite : Android envoie la boussole sans rien demander. iPhone n'envoie rien
+   avant l'autorisation (appui sur la flèche) ; le même écouteur n'est jamais ajouté deux fois. */
+ecouterBoussole();
+function majFleche() {
+  const el = $("fleche"); if (!el) return;
+  const ok = CONF && CONF.fleche !== false && !demo && position && courant && isFinite(Number(courant.lat)) && Number(courant.lat) !== 0;
+  el.hidden = !ok; if (!ok) return;
+  const d = Math.round(distance(position, courant)), prec = position.precision_m || 0;
+  const cap = capVers(position, courant);
+  /* Repère : boussole fraîche (< 3 s) > sens de la marche GPS > nord en haut. */
+  let ref = null, mode = "nord";
+  if (CAP_TEL !== null && Date.now() - CAP_TEL_T < 3000) { ref = CAP_TEL; mode = "boussole"; }
+  else if (isFinite(position.cap) && position.vitesse > 0.6) { ref = position.cap; mode = "marche"; }
+  const cible = (cap - (ref || 0) + 360) % 360;
+  /* Rotation continue : on prend le plus court chemin (pas de tour complet entre 359° et 1°). */
+  let delta = ((cible - FL_ROT) % 360 + 540) % 360 - 180; FL_ROT += delta;
+  $("fl-svg").style.transform = `rotate(${FL_ROT}deg)`;
+  const ici = d <= Math.max(8, Math.min(prec, 25));
+  el.classList.toggle("ici", ici); el.classList.toggle("boussole", mode !== "nord");
+  $("fl-d").textContent = ici ? "Vous y êtes" : d < 1000 ? `${d} m` : `${(d / 1000).toFixed(1).replace(".", ",")} km`;
+  const sens = SENS[Math.round(cap / 45) % 8];
+  $("fl-t").textContent = ici ? `Le point est ici, à quelques mètres près (GPS ±${prec} m)`
+    : mode === "boussole" ? `${sens} · suis la flèche, téléphone à plat`
+    : mode === "marche" ? `${sens} · flèche dans le sens de ta marche`
+    : FL_IOS && !FL_IOS_DEMANDE ? `${sens} · touche ici pour activer la boussole`
+    : `${sens} · flèche orientée nord en haut`;
+  el.setAttribute("aria-label", `Point à ${$("fl-d").textContent}, ${sens}`);
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest("#fleche")) return;
+  if (FL_IOS && !FL_IOS_DEMANDE) {
+    FL_IOS_DEMANDE = true;
+    DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") ecouterBoussole(); majFleche(); }).catch(() => majFleche());
+  }
+});
+
 function rendre() {
+  try { majFleche(); } catch {}
   if (courant && typeof RETIRES === "object" && RETIRES[courant.code]) { courant = null; choixManuel = false; }
   { const pc = document.querySelector(".point");
     if (pc) pc.classList.toggle("detecte", !!(courant && gpsSite && courant.code === gpsSite.code)); }
@@ -2786,7 +2874,8 @@ if (!navigator.geolocation) {
     p => {
       premiere = false; clearTimeout(secours); demo = false;
       position = { lat: p.coords.latitude, lon: p.coords.longitude,
-                   precision_m: Math.round(p.coords.accuracy) };
+                   precision_m: Math.round(p.coords.accuracy),
+                   cap: p.coords.heading, vitesse: p.coords.speed };
       $("note").textContent = "";
       majGps();
     },
@@ -3804,5 +3893,6 @@ try { dessiner(document.getElementById('qr'), adresse); } catch {}
   if (!installee && !ios) setTimeout(function () { if (!invite && !gereInstall) montrer(); }, 9000);
 })();
 </script>
+<script src="demenage.js" data-cle-code="pav-code" defer></script>
 </body>
 </html>
