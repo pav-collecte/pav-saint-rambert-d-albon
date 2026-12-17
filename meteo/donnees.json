@@ -1,7 +1,7 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-12-17T19:49:49Z",
+ "maj": "2026-12-17T22:04:18Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
  "referentiel": [
   {
@@ -429,26 +429,18 @@
    "nbUnites": 1
   },
   {
-   "site": "SRAL-25",
-   "nom": "Avenue de Lyon",
-   "lat": 45.299007,
-   "lon": 4.811032,
-   "flux": "ordures_menageres",
-   "nbUnites": 2
-  },
-  {
-   "site": "SRAL-25",
-   "nom": "Avenue de Lyon",
-   "lat": 45.299007,
-   "lon": 4.811032,
+   "site": "SRAL-26",
+   "nom": "Route de Sablons — boulodrome",
+   "lat": 45.299045,
+   "lon": 4.811065,
    "flux": "papier",
    "nbUnites": 1
   },
   {
-   "site": "SRAL-27",
-   "nom": "Avenue de Lyon",
-   "lat": 45.29907,
-   "lon": 4.811082,
+   "site": "SRAL-26",
+   "nom": "Route de Sablons — boulodrome",
+   "lat": 45.299045,
+   "lon": 4.811065,
    "flux": "verre",
    "nbUnites": 2
   },
@@ -542,7 +534,7 @@
   {
    "uuid": "d718ac14-ef5b-4371-88d5-e0c7876c0c4e",
    "ts": "2026-12-01T10:45:30.394Z",
-   "site": "SRAL-25",
+   "site": "SRAL-26",
    "flux": "ordures_menageres",
    "photo": "1QnYcVBYmMqQ_SwlwWSZi98ojCP-Xh9Nz",
    "inaccessible": false,
@@ -622,7 +614,7 @@
   {
    "uuid": "b69e306f-34d1-4559-a51f-7db507acbabe",
    "ts": "2026-12-09T16:59:19.107Z",
-   "site": "SRAL-27",
+   "site": "SRAL-26",
    "flux": "ordures_menageres",
    "photo": "1ngElEYb1cphZiii_bqB72K1rHxbzizCl",
    "inaccessible": false,
@@ -642,7 +634,7 @@
   {
    "uuid": "b69e306f-34d1-4559-a51f-7db507acbabe",
    "ts": "2026-12-09T16:59:19.107Z",
-   "site": "SRAL-27",
+   "site": "SRAL-26",
    "flux": "verre",
    "photo": "1ngElEYb1cphZiii_bqB72K1rHxbzizCl",
    "inaccessible": false,
@@ -922,7 +914,7 @@
   {
    "uuid": "e4cee2e1-f8f1-4891-bcaa-9278bdfbf345",
    "ts": "2026-12-16T10:51:56.961Z",
-   "site": "SRAL-16",
+   "site": "SRAL-26",
    "flux": "ordures_menageres",
    "photo": "1yn_Czy1shl2h78JS0EJ1DDUe4KorvuS_",
    "inaccessible": false,
@@ -942,7 +934,7 @@
   {
    "uuid": "a8bbcb73-78a2-4f80-9d7d-7698a148b3d0",
    "ts": "2026-12-16T10:52:13.125Z",
-   "site": "SRAL-16",
+   "site": "SRAL-26",
    "flux": "ordures_menageres",
    "photo": "13H7F3SpxUc3sAY-ctjM-RQsG-wPCG3zh",
    "inaccessible": false,
