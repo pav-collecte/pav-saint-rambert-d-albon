@@ -115,6 +115,13 @@ a { color: inherit; }
 .ft a.av { background: #E08A00; border-color: #E08A00; color: #fff; font-size: .98rem; font-weight: 700; padding: 9px 18px; box-shadow: 0 2px 8px rgba(224,138,0,.35); }
 .ft a.av:hover { background: #C77700; }
 @media (max-width: 360px) { .ft > span { display: none; } }
+/* ── Invitation à devenir référent (19/12) : une ligne, à la place d'un point de la liste ── */
+.ref { display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 7px 10px; border-radius: 10px;
+  background: #FFF4CC; border: 1px solid #E8B000; color: #3A2E00; font-size: .84rem; line-height: 1.25; }
+.ref b { font-weight: 700; }
+.ref .fl { margin-left: auto; flex: none; font-weight: 700; }
+.ref:hover { background: #FFEBA6; }
+.dans-page .ref { display: none; }
 .err { margin: auto; text-align: center; color: var(--muted); font-size: .9rem; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400&display=swap">
@@ -138,6 +145,7 @@ if (new URLSearchParams(location.search).has("page")) document.documentElement.c
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const dateFR = iso => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 
+let INVIT = "";   // adresse de la demande de référent dans l'appli de la mairie (portail.json de la commune)
 function rendre(d) {
   const g = d.global;
   const releves = d.points.filter(p => p.lettre);
@@ -155,7 +163,7 @@ function rendre(d) {
   // voir, et ce qui n'a pas encore été relevé ferme la marche.
   const ordonne = d.points.slice().sort((a, b) =>
     (b.pts ?? -1) - (a.pts ?? -1) || a.code.localeCompare(b.code));
-  const MAX_LIGNES = 6;
+  const MAX_LIGNES = INVIT ? 5 : 6;   // l'invitation prend la place d'une ligne : la hauteur reste 420 px
   const tiennent = d.points.length > MAX_LIGNES ? MAX_LIGNES - 1 : MAX_LIGNES;
   const liste = ordonne.slice(0, tiennent);
   const reste = ordonne.length - liste.length;
@@ -185,6 +193,8 @@ function rendre(d) {
       ${reste > 0 ? `<li class="vide"><span class="chip">+</span><span class="nm">${reste} autre${reste > 1 ? "s" : ""} point${reste > 1 ? "s" : ""}</span><span class="cd">voir le détail</span></li>` : ""}
     </ul>
 
+    ${INVIT ? `<a class="ref" href="${esc(INVIT)}" target="_blank" rel="noopener"><span aria-hidden="true">🙋</span><span><b>Devenez référent de votre quartier</b> et jouez au 🏆 challenge du mois</span><span class="fl">›</span></a>` : ""}
+
     <div class="ft">
       <span>Bac-Score · relevés citoyens</span>
       <div class="lk"><a class="av" href="${PAGE}${PAGE.includes("?")?"&":"?"}avis=1" target="_blank" rel="noopener" title="Donner votre avis ou une idée">💡 Votre avis</a><a href="${PAGE}" target="_blank" rel="noopener">Voir le détail</a></div>
@@ -196,8 +206,11 @@ Promise.all([
   chargerBareme(appliquerBareme),   // l'encart note avec le même barème que la page
   fetch("donnees.json", { cache: "no-cache" })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch("../portail.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null),
 ])
-  .then(([cfg, , d]) => {
+  .then(([cfg, , d, pj]) => {
+    const ad = String((pj && pj.adresse) || "").trim();
+    if (/^https:\/\/[^\s"'<>?#]+$/i.test(ad)) INVIT = ad.replace(/\/?$/, "/") + "?ouvrir=referent";
     if (cfg.adresses && cfg.adresses.meteo) PAGE = cfg.adresses.meteo;
     const n = normaliser(d); rendre(resume(n.REF, n.OBS, n));
   })

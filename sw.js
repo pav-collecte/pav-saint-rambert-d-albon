@@ -10,7 +10,7 @@
    là-bas, la file part au retour sur la page, pas avant. Le code le gère sans
    erreur, mais la promesse n'est pas la même selon le téléphone. */
 
-const CACHE = "pav-v6";
+const CACHE = "pav-v19";
 /* config.json et le référentiel publié font partie du minimum vital :
    sans eux la tournée ne sait ni où sont les points ni où envoyer. */
 const FICHIERS = ["./", "./index.html", "./qr.js", "./demenage.js", "./config.json", "./meteo/donnees.json"];

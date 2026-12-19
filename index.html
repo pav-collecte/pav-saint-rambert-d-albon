@@ -31,6 +31,8 @@
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+/* Place laissée en bas de page pour le bouton photo flottant. */
+body.fab-on { padding-bottom: 96px; }
 :root {
   --bg: #E8EAE6; --surface: #FFFFFF; --ink: #1A1F1C; --muted: #6A716B;
   --line: #CFD4CD; --signal: #E8B000; --signal-ink: #2A2000;
@@ -191,6 +193,20 @@ font-size: .78rem; font-weight: 600; min-height: 34px; }
 .shoot:disabled { opacity: .45; cursor: default; box-shadow: none; }
 .shoot:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 .shoot svg { width: 28px; height: 28px; flex: none; }
+/* Bouton photo flottant, en bas au milieu, dès que le grand bouton sort de l'écran
+   (liste des points, journal…) : la photo reste à un appui, où qu'on soit dans la page. */
+.shoot-fab { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 45;
+  appearance: none; border: 0; cursor: pointer; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px);
+  padding: 15px 24px; border-radius: 999px; background: var(--signal); color: var(--signal-ink);
+  font-family: var(--font-ui); font-size: 1.1rem; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0,0,0,.28), 0 0 0 3px var(--surface); }
+.shoot-fab span { overflow: hidden; text-overflow: ellipsis; }
+.shoot-fab svg { width: 26px; height: 26px; flex: none; }
+.shoot-fab:active:not(:disabled) { transform: translateX(-50%) translateY(1px); }
+.shoot-fab:disabled { opacity: .55; cursor: default; }
+.shoot-fab[hidden] { display: none; }
+.shoot-fab .fab-pin, .shoot-fab.sans-point svg:first-child { display: none; }
+.shoot-fab.sans-point .fab-pin { display: block; }
 /* Tant qu'aucun point n'est choisi, c'est LE geste à faire : le bouton prend
    plus de place et bat doucement, pour qu'on ne cherche pas quoi toucher. */
 .shoot.choisir { padding-block: 34px; font-size: 1.35rem; animation: respire 2.4s ease-in-out infinite; }
@@ -655,6 +671,34 @@ et « Envoyer » juste dessous, sous le même pouce. */
 @keyframes pdBrille { to { left: 130%; } }
 @keyframes pdTrophee { 0%,100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-14deg) scale(1.15); } 50% { transform: rotate(12deg) scale(1.15); } 75% { transform: rotate(-6deg) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .podium-b.focus, .podium-b.focus::after, .podium-b.focus .pd-ic { animation: none; } }
+/* Mini-piste de la course dans l'encart, et la course qui s'affiche 2 s à l'ouverture. */
+.podium-b { flex-wrap: wrap; }
+.pd-piste { flex-basis: 100%; position: relative; height: 24px; border-radius: 12px; background: rgba(255,255,255,.65); margin-top: 2px; }
+.pd-piste .tr { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; background: rgba(232,176,0,.45); }
+.pd-piste i { position: absolute; top: 0; font-style: normal; font-size: 16px; line-height: 24px; transform: translateX(-50%); }
+.pd-piste i.moi { font-size: 22px; top: -3px; z-index: 1; }
+.pd-course { position: fixed; inset: 0; z-index: 70; background: rgba(26,31,28,.55); display: flex; align-items: flex-start; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 64px) 14px 14px; transition: opacity .3s; }
+.pd-course.part { opacity: 0; }
+.pd-course .cc { background: var(--surface); color: var(--ink); border-radius: 22px; padding: 20px 18px 16px; width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.25); animation: pdEntre .35s ease-out; }
+.pd-course .sur { font-family: var(--font-label); font-weight: 600; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pd-course h2 { margin: 2px 0 0; font-family: var(--font-label); font-size: 1.9rem; line-height: 1.05; }
+.pd-course .ln { display: flex; flex-direction: column; gap: 3px; }
+.pd-course .ln .h { display: flex; justify-content: space-between; font-size: .9rem; }
+.pd-course .ln .h span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.pd-course .ln.moi .h { font-weight: 700; }
+.pd-course .pi { position: relative; height: 30px; border-radius: 15px; background: var(--bg); }
+.pd-course .pi .tr { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 15px; background: var(--line); }
+.pd-course .ln.moi .pi { background: rgba(232,176,0,.18); }
+.pd-course .ln.moi .pi .tr { background: rgba(232,176,0,.6); }
+.pd-course .pi i { position: absolute; top: -2px; font-style: normal; font-size: 26px; line-height: 34px; transform: translateX(-50%); animation: pdGlisse 1s cubic-bezier(.3,1.4,.5,1) both; }
+.pd-course .msg { background: rgba(232,176,0,.16); border-radius: 14px; padding: 12px 14px; font-size: 1rem; line-height: 1.35; }
+.pd-course .jg { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.pd-course .jg i { display: block; height: 4px; background: var(--signal); animation: pdJauge var(--duree, 2.2s) linear forwards; }
+.pd-course .ft { font-size: .82rem; color: var(--muted); text-align: center; }
+@keyframes pdEntre { from { transform: translateY(-16px); opacity: 0; } }
+@keyframes pdGlisse { from { left: 0; } }
+@keyframes pdJauge { from { width: 100%; } to { width: 0; } }
+@media (prefers-reduced-motion: reduce) { .pd-course .cc, .pd-course .pi i { animation: none; } }
 .pd-marches { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 6px; margin-top: 4px; }
 .pd-m { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .pd-m .ps { font-weight: 700; font-size: .82rem; line-height: 1.15; overflow-wrap: anywhere; }
@@ -678,6 +722,20 @@ et « Envoyer » juste dessous, sous le même pouce. */
 .pd-liste .l i { font-style: normal; font-variant-numeric: tabular-nums; }
 .pd-h3 { margin: 6px 0 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); text-align: left; }
 .pd-ps { display: flex; gap: 6px; }
+.pd-qui { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 14px; background: #1A1F1C; color: #fff; border: 1.5px solid #F2C230; text-align: left; }
+.pd-qui .masc { font-size: 1.9rem; line-height: 1; flex: none; }
+.pd-qui-ps { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.pd-qui-ps b { font-family: var(--font-label); font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+.pd-modif { flex-shrink: 0; white-space: nowrap; font: inherit; font-size: .9rem; font-weight: 700; padding: 8px 12px; border-radius: 999px; border: 0; background: #F2C230; color: #241B00; cursor: pointer; }
+.pd-pseudo { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 10px 12px; border: 1.5px dashed var(--signal); }
+.pd-pseudo.eclat { animation: pdEclat 1.2s ease-in-out 1; }
+@keyframes pdEclat { 0%,100% { box-shadow: 0 0 0 0 rgba(232,176,0,0); } 40% { box-shadow: 0 0 0 6px rgba(232,176,0,.45); } }
+.podium-b .pd-qui-b { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-bottom: 5px; padding: 3px 3px 3px 11px;
+  border-radius: 999px; background: #1A1F1C; color: #fff; border: 1.5px solid #F2C230; box-shadow: 0 2px 8px rgba(0,0,0,.22); cursor: pointer; }
+.podium-b .pd-qui-b:empty { display: none; }
+.pd-qui-b .moi-lbl, .pd-qui .moi-lbl { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #F2C230; }
+.pd-qui-b b { font-family: var(--font-label); font-size: 1.08rem; font-weight: 700; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pd-qui-b .crayon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #F2C230; font-size: .8rem; }
 .pd-ps input { flex: 1; min-width: 0; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: inherit; }
 .pd-regle { font-size: .8rem; color: var(--muted); text-align: left; margin: 0; }
 .pd-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
@@ -711,8 +769,9 @@ et « Envoyer » juste dessous, sous le même pouce. */
   <!-- Podium des releveurs : seulement pour les agents « Jeu podium » (case cochée dans la console). -->
   <button type="button" class="podium-b" style="margin-top:0" id="podium-b" hidden>
     <span class="pd-ic" aria-hidden="true">🏆</span>
-    <span class="pd-t"><b id="podium-rang">Podium</b><small id="podium-sous">Classement du mois</small></span>
+    <span class="pd-t"><span class="pd-qui-b" id="podium-ps-b" title="Changer mon pseudo"></span><b id="podium-rang">Podium</b><small id="podium-sous">Classement du mois</small></span>
     <span class="pd-pts" id="podium-pts"></span>
+    <span class="pd-piste" id="podium-piste" aria-hidden="true" hidden></span>
   </button>
 
   <!-- Points sans photo depuis alerteJours (config.json) : calculé à partir des
@@ -727,7 +786,7 @@ et « Envoyer » juste dessous, sous le même pouce. */
 fois confirmés sur place par un agent. Masqué quand il n'y en a pas. -->
 <style>.nv-b{display:block;width:100%;padding:12px;border-radius:12px;border:2px dashed currentColor;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}.nv-i{margin:.5em 0 0;font-weight:600}</style>
 <div class="averif" id="nouv" hidden></div>
-<div id="lien-admin" hidden style="margin:12px 0"><a class="nv-b" href="admin.html" style="text-align:center;text-decoration:none;border-style:solid;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ic-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.6c2.3.1 4 1.6 4.6 4.4"/></svg>Gérer les agents de la commune</a></div>
+<div id="lien-admin" hidden style="margin:12px 0"><a class="nv-b" id="lien-admin-a" href="admin.html" style="text-align:center;text-decoration:none;border-style:solid;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ic-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.6c2.3.1 4 1.6 4.6 4.4"/></svg>Gérer les agents de la commune</a></div>
 <div class="averif" id="averif" hidden>
 <button type="button" class="av-tg" id="averif-tg" aria-expanded="true"><div class="av-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><path d="m9 10 2 2 4-4"/></svg><span id="averif-t"></span><span class="av-ch" id="averif-ch"></span></div></button>
 <p class="av-s" id="averif-s"></p>
@@ -769,6 +828,11 @@ fois confirmés sur place par un agent. Masqué quand il n'y en a pas. -->
     <svg id="ic-photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
     <svg id="ic-point" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
     <span id="shoot-lbl">Photographier</span>
+  </button>
+  <button type="button" class="shoot-fab" id="shoot-fab" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    <svg class="fab-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span id="shoot-fab-lbl">Prendre une photo</span>
   </button>
   <!-- Juste sous le bouton photo : visible dès qu'une photo attend. -->
 <button type="button" class="shoot envoi" id="q-send" hidden>
@@ -896,13 +960,15 @@ fois confirmés sur place par un agent. Masqué quand il n'y en a pas. -->
     <h2 id="podium-t">🏆 Podium du mois</h2>
     <div class="pd-marches" id="podium-marches"></div>
     <div class="pd-moi" id="podium-moi"></div>
+    <div class="pd-pseudo" id="podium-pseudo-bloc">
+      <h3 class="pd-h3">✏️ Ton pseudo — tu peux le changer</h3>
+      <p class="sheet-h" style="text-align:left;margin:0">C'est le seul nom que les autres voient au classement, jamais ton vrai nom. Écris-en un autre, puis « Changer ».</p>
+      <div class="pd-ps"><input id="podium-pseudo" maxlength="24" autocomplete="off" enterkeyhint="done" aria-label="Ton pseudo" placeholder="Ex. : Renard malin"><button type="button" class="q-btn" id="podium-pseudo-ok">Changer</button></div>
+      <p class="sheet-h" id="podium-pseudo-msg" style="text-align:left;margin:0"></p>
+    </div>
     <h3 class="pd-h3">Classement</h3>
     <div class="pd-liste" id="podium-liste"></div>
     <div id="podium-champ"></div>
-    <h3 class="pd-h3">Ton pseudo</h3>
-    <p class="sheet-h" style="text-align:left">Les autres ne voient que ton pseudo, jamais ton nom.</p>
-    <div class="pd-ps"><input id="podium-pseudo" maxlength="24" autocomplete="off" aria-label="Ton pseudo"><button type="button" class="q-btn" id="podium-pseudo-ok">Changer</button></div>
-    <p class="sheet-h" id="podium-pseudo-msg" style="text-align:left"></p>
     <h3 class="pd-h3">Règlement</h3>
     <p class="pd-regle" id="podium-regle"></p>
     <div class="sheet-a"><button type="button" class="q-btn" id="podium-x">Fermer</button></div>
@@ -1924,6 +1990,28 @@ est ouvert (mémoire pleine) : au retour, la page se recharge, la photo n'arrive
 jamais et le point choisi est perdu. On note donc le point AVANT d'ouvrir
 l'appareil : au rechargement, on le rouvre et on prévient l'agent. */
 let siteCamera = null;
+/* Bouton flottant : même geste que le grand bouton (appareil photo, ou liste sans point).
+   Affiché quand le grand bouton n'est plus à l'écran, et masqué sous les fenêtres. */
+let shootVisible = true;
+function majFab() {
+  const f = $("shoot-fab"), sh = $("shoot");
+  const voile = document.querySelector(".sheet:not([hidden]), .loupe:not([hidden]), .pd-course");
+  const montrer = !shootVisible && !voile && !sh.hidden && sh.offsetParent !== null;
+  f.hidden = !montrer; document.body.classList.toggle("fab-on", montrer);
+  if (montrer) {
+    const lbl = courant ? "Photo · " + courant.nom : $("shoot-lbl").textContent;
+    if ($("shoot-fab-lbl").textContent !== lbl) $("shoot-fab-lbl").textContent = lbl;
+    f.setAttribute("aria-label", courant ? "Prendre une photo de " + courant.nom : lbl);
+    if (f.disabled !== sh.disabled) f.disabled = sh.disabled;
+    if (f.classList.contains("sans-point") === !!courant) f.classList.toggle("sans-point", !courant);
+  }
+}
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(es => { shootVisible = es[es.length - 1].isIntersecting; majFab(); }, { threshold: 0.35 }).observe($("shoot"));
+  let fabRaf = 0;
+  new MutationObserver(() => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; majFab(); }); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["hidden", "disabled", "class"], childList: true });
+}
+$("shoot-fab").addEventListener("click", () => $("shoot").click());
 $("shoot").addEventListener("click", () => {
 if (!courant) { $("round").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
 siteCamera = courant;
@@ -3019,9 +3107,16 @@ b.classList.toggle("admin", estAdmin());
 b.textContent = estAdmin() ? "Mode admin" : "Mode agent";
 b.setAttribute("aria-label", estAdmin() ? "Mode administrateur : appuie pour passer en mode agent" : "Mode agent : appuie pour passer en mode administrateur");
 }
+/* Rôle redemandé au plus toutes les 10 min pour un même code (18/12, quota Google : chaque demande lit
+   4 onglets ; l'ouverture en faisait 2 d'affilée, et le passage vers l'appli de la mairie en rajoutait). */
+let ROLE_EN_COURS = false;
 async function verifierRole() {
   const url = urlTerrain();
-  if (!url || !CODE || !navigator.onLine) return;
+  if (!url || !CODE || !navigator.onLine || ROLE_EN_COURS) return;
+  try { const v = JSON.parse(localStorage.getItem("pav-role-vu") || "null"); if (v && v.c === CODE.slice(-3) && Date.now() - v.t < 10 * 60e3) return; } catch {}
+  ROLE_EN_COURS = true;
+  setTimeout(() => { ROLE_EN_COURS = false; }, 15000);
+  try { localStorage.setItem("pav-role-vu", JSON.stringify({ c: CODE.slice(-3), t: Date.now() })); } catch {}
   try {
     const fd = new FormData();
     fd.append("code", CODE);
@@ -3568,6 +3663,17 @@ rendreAVerifier = function (force) {
   rendreAVerifierBase(force);
   try { rendreNouveau(); } catch {}
   // Lien vers admin.html (gestion des agents) : administrateurs seulement.
+/* 18/12 (sixtine) : si la commune a l'appli de la mairie (portail.json), « Gérer les agents » ouvre « Gérer l'équipe »
+   dans l'appli, déjà connectée ; sinon l'ancien écran admin.html. */
+try { $("lien-admin-a").addEventListener("click", e => {
+  e.preventDefault();
+  const vers = (u) => { location.href = u; };
+  fetch("portail.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(p => {
+    if (!p || !/^https:\/\/[^\s"<>#]+$/.test(p.adresse || "")) return vers("admin.html");
+    let code = ""; try { code = localStorage.getItem("pav-code") || ""; } catch {}
+    vers(p.adresse + "#" + (code ? "code=" + encodeURIComponent(code) + "&" : "") + "ouvrir=equipe&portail=1");
+  }).catch(() => vers("admin.html"));
+}); } catch {}
 try { $("lien-admin").hidden = !estAdmin(); } catch {}
 try { majMode(); } catch {}
 };
@@ -3636,8 +3742,22 @@ async function chargerPodium(force) {
     try { localStorage.setItem(CLE_PODIUM, JSON.stringify(PODIUM)); } catch {}
     afficherPodium();
     verifierFete(avant, j);
+    if (courseEnAttente) { courseEnAttente = false; montrerCourse(); }
   } catch {} finally { podiumEnCours = false; }
 }
+
+/* Mascotte d'un pseudo : l'animal du pseudo (tiré au sort par le serveur ou choisi), sinon une médaille.
+   Même table que les mails du challenge (n8n « Alertes : calcul »). */
+const MASCOTTES = { herisson: "🦔", renard: "🦊", blaireau: "🦡", castor: "🦫", faucon: "🦅", lynx: "🐈", chamois: "🐐", bouquetin: "🐏", heron: "🦢", ecureuil: "🐿️", hibou: "🦉", martinet: "🐦", loriot: "🐤", sanglier: "🐗", chevreuil: "🦌", milan: "🪁",
+  chat: "🐱", chien: "🐶", loup: "🐺", ours: "🐻", lapin: "🐰", lievre: "🐇", tortue: "🐢", abeille: "🐝", papillon: "🦋", chouette: "🦉", aigle: "🦅", cerf: "🦌", biche: "🦌", grenouille: "🐸", canard: "🦆", poule: "🐔", coq: "🐓", vache: "🐮", cochon: "🐷", mouton: "🐑", cheval: "🐴", souris: "🐭", escargot: "🐌", poisson: "🐟", dauphin: "🐬", lion: "🦁", tigre: "🐯", panda: "🐼", koala: "🐨", singe: "🐵", pingouin: "🐧", manchot: "🐧", licorne: "🦄", dragon: "🐉" };
+function mascotte(pseudo) {
+  const mots = String(pseudo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/);
+  for (const m of mots) if (MASCOTTES[m]) return MASCOTTES[m];
+  for (const m of mots) if (m.length > 3 && MASCOTTES[m.replace(/s$/, "")]) return MASCOTTES[m.replace(/s$/, "")];
+  return "🏅";
+}
+/* Joueurs montrés sur la piste : ceux qui ont des points, et moi. */
+function coureurs(j) { return (j.classement || []).filter(x => x.score > 0 || x.moi); }
 
 function afficherPodium() {
   const b = $("podium-b"); if (!b) return;
@@ -3647,8 +3767,19 @@ function afficherPodium() {
   setTimeout(accueilPodium, 300);
   const m = j.moi;
   $("podium-rang").textContent = (m.rang <= 3 ? medaille(m.rang) + " " : "") + rangTxt(m.rang) + " sur " + m.sur;
-  $("podium-sous").textContent = m.devant ? "Plus que " + fmtPts(m.devant.ecart) + " pts pour passer devant " + m.devant.pseudo : (m.score > 0 ? "Tu es en tête — garde ta place !" : "Un relevé = +" + fmtPts(j.bareme.releve) + " pts");
+  $("podium-sous").textContent = m.devant ? "Plus que " + fmtPts(m.devant.ecart) + " pts pour passer devant " + mascotte(m.devant.pseudo) + " " + m.devant.pseudo : (m.score > 0 ? "Tu es en tête — garde ta place !" : "Un relevé = +" + fmtPts(j.bareme.releve) + " pts");
   $("podium-pts").innerHTML = fmtPts(m.score) + "<small>pts</small>";
+  b.querySelector(".pd-ic").textContent = mascotte(m.pseudo);
+  $("podium-ps-b").innerHTML = "<span class=\"moi-lbl\">Toi</span><b>" + esc(m.pseudo) + "</b><span class=\"crayon\" aria-hidden=\"true\">✏️</span>";
+  $("podium-ps-b").setAttribute("aria-label", "Ton pseudo : " + m.pseudo + ". Toucher pour le changer");
+  /* Mini-piste : chaque joueur à sa place (le premier tout à droite), moi en plus gros. */
+  const cs = coureurs(j), maxS = Math.max(1, ...cs.map(x => x.score)), pi = $("podium-piste");
+  pi.hidden = cs.length < 2;
+  if (cs.length >= 2) {
+    const pos = x => 6 + Math.round(x.score / maxS * 86);
+    pi.innerHTML = `<span class="tr" style="width:${pos(cs.find(x => x.moi) || { score: 0 }) + 4}%"></span>`
+      + cs.slice().sort((a, c) => (a.moi ? 1 : 0) - (c.moi ? 1 : 0)).map(x => `<i class="${x.moi ? "moi" : ""}" style="left:${pos(x)}%">${mascotte(x.pseudo)}</i>`).join("");
+  }
   if (!$("podium-s").hidden) remplirPodium();
 }
 
@@ -3657,18 +3788,18 @@ function remplirPodium() {
   const m = j.moi, cl = j.classement || [], B = j.bareme || {};
   $("podium-t").textContent = "🏆 Podium de " + (j.nomMois || "ce mois-ci");
   const marche = (x, r) => x
-    ? `<div class="pd-m r${r}${x.moi ? " moi" : ""}"><span class="ps">${esc(x.moi ? "Toi" : x.pseudo)}</span><span class="sc">${fmtPts(x.score)}</span><div class="bloc">${medaille(x.rang)}</div></div>`
+    ? `<div class="pd-m r${r}${x.moi ? " moi" : ""}"><span class="ps">${mascotte(x.pseudo)} ${esc(x.moi ? "Toi" : x.pseudo)}</span><span class="sc">${fmtPts(x.score)}</span><div class="bloc">${medaille(x.rang)}</div></div>`
     : `<div class="pd-m r${r}"><span class="ps">—</span><span class="sc">&nbsp;</span><div class="bloc" style="opacity:.35">${medaille(r)}</div></div>`;
   const haut = cl.filter(x => x.score > 0);
   $("podium-marches").innerHTML = marche(haut[1], 2) + marche(haut[0], 1) + marche(haut[2], 3);
   const d = m.detail || {};
   const elan = m.devant ? `Encore <b>${fmtPts(m.devant.ecart)} pts</b> pour passer devant ${esc(m.devant.pseudo)} : un relevé en rapporte ${fmtPts(B.releve)}, ${fmtPts(B.releve + B.rattrapage)} s'il attendait depuis ${j.seuil} jours.` : (m.score > 0 ? "Tu es en tête du classement 👑 Continue comme ça !" : "Premier relevé du mois = +" + fmtPts(B.releve) + " pts !");
-  $("podium-moi").innerHTML = `<span class="sheet-h">${esc(m.pseudo)}</span><span class="gros">${fmtPts(m.score)} <small>pts · ${rangTxt(m.rang)} sur ${m.sur}</small></span><span class="elan">${elan}</span>`
+  $("podium-moi").innerHTML = `<div class="pd-qui"><span class="masc" aria-hidden="true">${mascotte(m.pseudo)}</span><span class="pd-qui-ps"><span class="moi-lbl">Ton pseudo</span><b>${esc(m.pseudo)}</b></span><button type="button" class="pd-modif" data-modif-pseudo>✏️ Modifier</button></div><span class="gros">${fmtPts(m.score)} <small>pts · ${rangTxt(m.rang)} sur ${m.sur}</small></span><span class="elan">${elan}</span>`
     + `<div class="pd-det"><span>${d.releves || 0} relevé(s) × ${fmtPts(B.releve)}</span><b>${fmtPts((d.releves || 0) * B.releve)}</b>`
     + (d.rattrapages ? `<span>${d.rattrapages} point(s) rattrapé(s) × ${fmtPts(B.rattrapage)}</span><b>${fmtPts(d.rattrapages * B.rattrapage)}</b>` : "")
     + (d.signaux ? `<span>${d.signaux} signalement(s) × ${fmtPts(B.signal)}</span><b>${fmtPts(d.signaux * B.signal)}</b>` : "")
     + (d.semaines ? `<span>${d.semaines} semaine(s) à jour × ${fmtPts(B.semaine)}</span><b>${fmtPts(d.semaines * B.semaine)}</b>` : "") + `</div>`;
-  $("podium-liste").innerHTML = cl.map(x => `<div class="l${x.moi ? " moi" : ""}"><span>${medaille(x.rang)}</span><b>${esc(x.moi ? "Toi (" + x.pseudo + ")" : x.pseudo)}</b><i>${fmtPts(x.score)} pts</i></div>`).join("") || '<p class="sheet-h">Pas encore de points ce mois-ci.</p>';
+  $("podium-liste").innerHTML = cl.map(x => `<div class="l${x.moi ? " moi" : ""}"><span>${medaille(x.rang)}</span><b>${mascotte(x.pseudo)} ${esc(x.moi ? "Toi (" + x.pseudo + ")" : x.pseudo)}</b><i>${fmtPts(x.score)} pts</i></div>`).join("") || '<p class="sheet-h">Pas encore de points ce mois-ci.</p>';
   const ch = j.champions && j.champions.podium || [];
   $("podium-champ").innerHTML = ch.length ? `<h3 class="pd-h3">Champions de ${esc(j.champions.nomMois)}</h3><div class="pd-liste">` + ch.map(x => `<div class="l${x.moi ? " moi" : ""}"><span>${medaille(x.rang)}</span><b>${esc(x.moi ? "Toi (" + x.pseudo + ")" : x.pseudo)}</b><i>${fmtPts(x.score)} pts</i></div>`).join("") + "</div>" : "";
   const ip = $("podium-pseudo"); if (document.activeElement !== ip) ip.value = m.pseudo;
@@ -3753,6 +3884,15 @@ $("podium-b").addEventListener("click", ouvrirPodium);
 $("podium-x").addEventListener("click", () => { $("podium-s").hidden = true; });
 $("podium-s").addEventListener("click", e => { if (e.target.id === "podium-s") $("podium-s").hidden = true; });
 $("podium-pseudo-ok").addEventListener("click", changerPseudo);
+/* « ✏️ Modifier » (feuille) et « Toi : … ✏️ » (encart) : vont droit au champ du pseudo. */
+function allerPseudo() {
+  const bl = $("podium-pseudo-bloc"), ip = $("podium-pseudo");
+  bl.scrollIntoView({ behavior: "smooth", block: "center" });
+  bl.classList.remove("eclat"); void bl.offsetWidth; bl.classList.add("eclat");
+  setTimeout(() => { ip.focus(); ip.select(); }, 350);
+}
+$("podium-moi").addEventListener("click", e => { if (e.target.closest("[data-modif-pseudo]")) allerPseudo(); });
+$("podium-ps-b").addEventListener("click", e => { e.stopPropagation(); ouvrirPodium(); setTimeout(allerPseudo, 150); });
 $("podium-pseudo").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); changerPseudo(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) chargerPodium(false); });
 window.addEventListener("online", () => chargerPodium(false));
@@ -3767,6 +3907,57 @@ function accueilPodium() {
   if (accueilFait) return;
   const b = $("podium-b"); if (!b || b.hidden) return;
   accueilFait = true;
+  if (montrerCourse(() => animerEncart(b))) return;
+  animerEncart(b);
+}
+/* La course du mois en grand, 2 s, à l'ouverture (réglage console « Montrer la course à l'ouverture » :
+   une fois par jour, à chaque ouverture, ou jamais). Un appui n'importe où la ferme tout de suite. */
+const CLE_COURSE = "pav-course-vue";
+let courseEnAttente = false;
+function montrerCourse(ensuite) {
+  const j = PODIUM && PODIUM.code === CODE ? PODIUM.j : null;
+  if (!j || !j.moi || podiumFeteAttente || document.querySelector(".pd-course")) return false;
+  /* Classement gardé d'une autre fois : on attend le classement du jour (relu 2,5 s après l'ouverture). */
+  if (navigator.onLine && Date.now() - PODIUM.t > 15 * 60e3) { courseEnAttente = true; return false; }
+  const mode = j.ouverture || "jour";
+  if (mode === "non") return false;
+  const cs = coureurs(j); if (cs.length < 2) return false;
+  const auj = new Date().toLocaleDateString("fr-CA");
+  let vu = ""; try { vu = localStorage.getItem(CLE_COURSE) || ""; } catch {}
+  if (mode === "jour" && vu === CODE + "|" + auj) return false;
+  try { localStorage.setItem(CLE_COURSE, CODE + "|" + auj); } catch {}
+  const m = j.moi, maxS = Math.max(1, ...cs.map(x => x.score)), tete = cs[0];
+  const d = new Date(), fin = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), reste = fin - d.getDate();
+  const moiL = cs.find(x => x.moi), iMoi = cs.indexOf(moiL), derr = cs.slice(iMoi + 1).find(x => x.score < m.score);
+  const titre = m.rang === 1 && m.score > 0 ? "Tu es en tête de la course !"
+    : m.devant ? `${esc(m.devant.pseudo)} est juste devant toi !` : `${esc(tete.pseudo)} mène la course !`;
+  const rel = m.devant ? Math.ceil(m.devant.ecart / Math.max(1, (j.bareme || {}).releve || 100)) : 0;
+  const msg = (m.devant ? `<b>Plus que ${fmtPts(m.devant.ecart)} pts</b> (${rel} relevé${rel > 1 ? "s" : ""}) pour doubler ${mascotte(m.devant.pseudo)} ${esc(m.devant.pseudo)}.` : m.score > 0 ? "<b>Garde ta place</b> jusqu'à la fin du mois !" : `<b>Un relevé = +${fmtPts((j.bareme || {}).releve || 100)} pts.</b> À toi de jouer !`)
+    + (derr ? ` ${mascotte(derr.pseudo)} ${esc(derr.pseudo)} est à ${fmtPts(m.score - derr.score)} pts derrière toi.` : "");
+  const lignes = cs.slice(0, 6).concat(iMoi >= 6 ? [moiL] : []).map(x => {
+    const p = 4 + Math.round(x.score / maxS * 86);
+    return `<div class="ln${x.moi ? " moi" : ""}"><div class="h"><span>${medaille(x.rang)} ${esc(x.moi ? "Toi (" + x.pseudo + ")" : x.pseudo)}</span><span>${fmtPts(x.score)} pts</span></div>`
+      + `<div class="pi"><span class="tr" style="width:${p + 6}%"></span><i style="left:${p}%">${mascotte(x.pseudo)}</i></div></div>`;
+  }).join("");
+  const DUREE = 2200;
+  const o = document.createElement("div"); o.className = "pd-course"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "La course du mois");
+  o.innerHTML = `<div class="cc"><div><span class="sur">Challenge ${esc(j.nomMois ? "de " + j.nomMois.replace(/\s+\d{4}$/, "") : "du mois")}${reste >= 0 ? " · J-" + reste : ""}</span><h2>${titre}</h2></div>`
+    + `<div style="display:flex;flex-direction:column;gap:10px">${lignes}</div><div class="msg">${msg}</div>`
+    + `<div class="jg"><i style="--duree:${DUREE}ms"></i></div><div class="ft">Se range tout seul · touche l'écran pour commencer ta tournée</div></div>`;
+  let fini = false;
+  const fermer = () => {
+    if (fini) return; fini = true; clearTimeout(t);
+    document.removeEventListener("keydown", touche, true);
+    o.classList.add("part"); setTimeout(() => { o.remove(); ensuite && ensuite(); }, 300);
+  };
+  const touche = e => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") fermer(); };
+  o.addEventListener("pointerdown", fermer);
+  document.addEventListener("keydown", touche, true);
+  document.body.appendChild(o);
+  const t = setTimeout(fermer, DUREE);
+  return true;
+}
+function animerEncart(b) {
   b.classList.remove("focus"); void b.offsetWidth; b.classList.add("focus");
   setTimeout(() => b.classList.remove("focus"), 4200);
   if (!podiumFeteAttente) document.addEventListener("pointerdown", jingleAccueil, { once: true, capture: true });

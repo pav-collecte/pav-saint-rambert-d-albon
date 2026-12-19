@@ -352,6 +352,19 @@ footer p{margin:5px 0}
 details summary{cursor:pointer;font-size:.82rem;color:var(--ink-2);font-weight:500}
 details[open] summary{margin-bottom:8px}
 @media (max-width:420px){.bar{grid-template-columns:96px 1fr 36px}}
+.ref-inv{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:14px 16px;border-radius:14px;background:var(--accent-soft);border:1.5px solid var(--accent)}
+.ref-inv[hidden]{display:none}
+.ref-inv{position:relative}
+.ref-x{position:absolute;top:4px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--ink-3);font-size:1.3rem;line-height:1;cursor:pointer}
+.ref-x:hover{background:rgba(0,0,0,.06)}
+.ref-txt{padding-right:18px}
+.ref-ico{font-size:2rem;line-height:1;flex:none}
+.ref-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:.95rem;color:var(--ink-2)}
+.ref-txt>b{font-size:1.05rem;color:var(--ink)}
+.ref-jeu{margin-top:4px;padding:6px 9px;border-radius:9px;background:#fff4cc;border:1px solid #e8b000;color:#3a2e00}
+.ref-btn{flex:none;display:inline-block;padding:11px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.ref-btn:hover{filter:brightness(1.08)}
+@media (max-width:560px){.ref-inv{flex-wrap:wrap;align-items:flex-start}.ref-btn{width:100%;text-align:center}}
 </style>
 </head>
 <body>
@@ -371,6 +384,19 @@ details[open] summary{margin-bottom:8px}
     <!-- Case « relevés de test » retirée : la page publique les exclut toujours. -->
   </div>
 </header>
+
+<!-- Invitation des habitants à devenir référents (19/12) : visible seulement si la commune a son appli
+     de la mairie (portail.json à la racine du site Collecte), hors vue « Mon quartier » et hors fenêtre de l'appli. -->
+<aside class="ref-inv" id="ref-inv" hidden>
+  <span class="ref-ico" aria-hidden="true">🙋</span>
+  <div class="ref-txt">
+    <b>Vous passez souvent devant un point de tri ?</b>
+    <span>Devenez <b>référent de votre quartier</b> : une photo de temps en temps quand vous sortez vos poubelles, et cette météo est plus juste pour tout le monde. Vos signalements passent en priorité.</span>
+    <span class="ref-jeu">🏆 <b>Et jouez au challenge du mois</b> : chaque photo rapporte des points, avec un pseudo et sa mascotte.</span>
+  </div>
+  <a class="ref-btn" id="ref-btn" target="_top" rel="noopener">Devenir référent</a>
+  <button type="button" class="ref-x" id="ref-x" aria-label="Ne plus afficher pour le moment" title="Plus tard">×</button>
+</aside>
 
 <!-- Encart global de la commune (le même que sur le site de la mairie, sans la liste) : la note d'ensemble d'abord, le détail point par point ensuite. -->
 <section id="global-commune">
@@ -1493,6 +1519,24 @@ else {
   });
 })();
 
+/* « Devenez référent » : mène à la demande de référent de l'appli de la mairie (?ouvrir=referent). */
+/* « × » : l'encart ne revient pas avant 30 jours sur cet appareil. Le bouton seul ne le range pas
+   (la demande peut ne pas aller au bout ; l'appli de la mairie sait, elle, si la personne est déjà référent). */
+const CLE_REF_INV='pav-meteo-ref-inv-x';
+function refInvMasque(){ try{ const t=Number(localStorage.getItem(CLE_REF_INV)||0); return t && Date.now()-t<30*864e5; }catch(e){ return false; } }
+function refInvRanger(){ try{ localStorage.setItem(CLE_REF_INV,String(Date.now())); }catch(e){} }
+function inviterReferent(){
+  if(document.documentElement.classList.contains('quartier') || refInvMasque()) return;
+  try{ if(window.top!==window) return; }catch(e){ return; }
+  fetch('../portail.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{
+    const ad=String((p&&p.adresse)||'').trim();
+    if(!/^https:\/\/[^\s"'<>?#]+$/i.test(ad)) return;
+    document.getElementById('ref-btn').href=ad.replace(/\/?$/,'/')+'?ouvrir=referent';
+    document.getElementById('ref-inv').hidden=false;
+    document.getElementById('ref-x').addEventListener('click',()=>{ refInvRanger(); document.getElementById('ref-inv').hidden=true; });
+  }).catch(()=>{});
+}
+
 Promise.all([
   chargerConfig(),
   chargerBareme(appliquerBareme),
@@ -1521,6 +1565,7 @@ Promise.all([
     if(src) document.getElementById('m-source').textContent=
       'Source : '+src+'. Page calculée à partir des données brutes, sans saisie manuelle.';
     rendu();
+    inviterReferent();
   })
   .catch(()=>{
     document.getElementById('sites').innerHTML=
