@@ -10,7 +10,7 @@
    là-bas, la file part au retour sur la page, pas avant. Le code le gère sans
    erreur, mais la promesse n'est pas la même selon le téléphone. */
 
-const CACHE = "pav-v19";
+const CACHE = "pav-v24";
 /* config.json et le référentiel publié font partie du minimum vital :
    sans eux la tournée ne sait ni où sont les points ni où envoyer. */
 const FICHIERS = ["./", "./index.html", "./qr.js", "./demenage.js", "./config.json", "./meteo/donnees.json"];
@@ -148,11 +148,19 @@ const r = await fetch(endpoint, { method: "POST", body: fd });
   }
 }
 
+/* Verrou commun avec la page (20/12, sixtine : « ça double ») : la page envoyait la file ET demandait l'envoi en
+   arrière-plan ; les deux partaient en même temps avec les mêmes photos. Un seul envoi à la fois pour tout le téléphone. */
+function viderSeulement() {
+  if (self.navigator && self.navigator.locks && self.navigator.locks.request)
+    return self.navigator.locks.request("pav-envoi", { ifAvailable: true }, verrou => verrou ? viderLaFile() : undefined);
+  return viderLaFile();
+}
+
 self.addEventListener("sync", e => {
-  if (e.tag === "envoi-pav") e.waitUntil(viderLaFile());
+  if (e.tag === "envoi-pav") e.waitUntil(viderSeulement());
 });
 
 // Déclenchement manuel depuis la page, utile quand Background Sync est absent.
 self.addEventListener("message", e => {
-  if (e.data && e.data.type === "pav-vider") e.waitUntil(viderLaFile());
+  if (e.data && e.data.type === "pav-vider") e.waitUntil(viderSeulement());
 });

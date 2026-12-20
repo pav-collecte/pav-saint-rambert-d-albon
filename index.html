@@ -32,7 +32,7 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 /* Place laissée en bas de page pour le bouton photo flottant. */
-body.fab-on { padding-bottom: 96px; }
+body.fab-on { padding-bottom: 132px; }   /* 20/12 : la ligne « Moteur … » reste lisible au-dessus du bouton photo flottant */
 :root {
   --bg: #E8EAE6; --surface: #FFFFFF; --ink: #1A1F1C; --muted: #6A716B;
   --line: #CFD4CD; --signal: #E8B000; --signal-ink: #2A2000;
@@ -118,7 +118,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 border-radius: 999px; padding: 5px 11px; font-family: var(--font-label); text-transform: uppercase; letter-spacing: .05em;
 font-size: .78rem; font-weight: 600; min-height: 34px; }
 .mode-b.admin { background: #1F3A2E; border-color: #1F3A2E; color: #fff; }
-.ver { margin: 4px 0 0; text-align: center; font-family: var(--font-mono); font-size: .72rem; color: var(--muted); }
+.ver { margin: 10px 0 0; text-align: center; font-family: var(--font-mono); font-size: .8rem; color: var(--muted); min-height: 1.2em; }
 .bar-d { display: flex; align-items: center; gap: 10px; flex: none; }
 .bar-in { position: relative; }
 .mode-w { position: relative; display: inline-flex; }
@@ -1238,7 +1238,10 @@ async function afficherVersion() {
     const r = await fetch("version.json", { cache: "no-cache" });
     if (!r.ok) return;
     const v = (await r.json()).version;
-    if (v) $("ver").textContent = "Moteur " + v;
+    /* Cache du service worker en plus (20/12, sixtine : « on ne peut pas lire la version ») : une correction envoyée
+       sur la commune pilote change ce numéro (pav-v20…) sans changer la version du moteur. */
+    let c = ""; try { c = ((await caches.keys()).find(k => /^pav-v\d+$/.test(k)) || "").replace("pav-", ""); } catch {}
+    if (v) $("ver").textContent = "Moteur " + v + (c ? " · " + c : "");
   } catch {}
 }
 
@@ -1992,11 +1995,11 @@ l'appareil : au rechargement, on le rouvre et on prévient l'agent. */
 let siteCamera = null;
 /* Bouton flottant : même geste que le grand bouton (appareil photo, ou liste sans point).
    Affiché quand le grand bouton n'est plus à l'écran, et masqué sous les fenêtres. */
-let shootVisible = true;
+let shootVisible = true, basVisible = false;   // basVisible : bas de page (version) à l'écran → bouton flottant masqué (20/12)
 function majFab() {
   const f = $("shoot-fab"), sh = $("shoot");
   const voile = document.querySelector(".sheet:not([hidden]), .loupe:not([hidden]), .pd-course");
-  const montrer = !shootVisible && !voile && !sh.hidden && sh.offsetParent !== null;
+  const montrer = !shootVisible && !basVisible && !voile && !sh.hidden && sh.offsetParent !== null;
   f.hidden = !montrer; document.body.classList.toggle("fab-on", montrer);
   if (montrer) {
     const lbl = courant ? "Photo · " + courant.nom : $("shoot-lbl").textContent;
@@ -2008,6 +2011,8 @@ function majFab() {
 }
 if ("IntersectionObserver" in window) {
   new IntersectionObserver(es => { shootVisible = es[es.length - 1].isIntersecting; majFab(); }, { threshold: 0.35 }).observe($("shoot"));
+  // Arrivé tout en bas (version, « Réinstaller ») : le bouton flottant s'efface pour tout laisser lisible (20/12, sixtine).
+  new IntersectionObserver(es => { basVisible = es[es.length - 1].isIntersecting; majFab(); }, { threshold: 0 }).observe($("ver"));
   let fabRaf = 0;
   new MutationObserver(() => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; majFab(); }); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["hidden", "disabled", "class"], childList: true });
 }
@@ -2609,7 +2614,15 @@ let envoiArme = false;
 try { envoiArme = localStorage.getItem("pav-arme") === "1"; } catch {}
 const armer = v => { envoiArme = v; try { localStorage.setItem("pav-arme", v ? "1" : "0"); } catch {} };
 
+/* Un seul envoi à la fois pour tout le téléphone (20/12) : Collecte ouverte à la fois en appli installée et dans un onglet
+   partage la même file de photos ; sans ce verrou commun, chacune envoyait la même photo. */
 async function vider() {
+  if (navigator.locks && navigator.locks.request) {
+    return navigator.locks.request("pav-envoi", { ifAvailable: true }, async verrou => { if (!verrou) { majFile(); return; } await viderSeul(); });
+  }
+  return viderSeul();
+}
+async function viderSeul() {
   if (!envoiArme) { majFile(); return; }
   if (!ENDPOINT || envoiEnCours || !navigator.onLine) { majFile(); return; }
   if (!CODE) {
@@ -2617,9 +2630,13 @@ async function vider() {
     armer(false); majFile(); ouvrirCode("Aucun code enregistré sur ce téléphone.");
     return;
   }
+  /* Verrou posé AVANT toute attente (19/12, sixtine : « ça semble doubler ») : deux déclenchements rapprochés
+     (bouton, retour du réseau, retour sur l'appli) passaient tous deux le test pendant la lecture de la file
+     et envoyaient la même photo deux fois. */
+  envoiEnCours = true;
   const q = await qAll();
-  if (!q.length) { dernierEtat = ""; majFile(); return; }
-  envoiEnCours = true; dernierEtat = "";
+  if (!q.length) { envoiEnCours = false; dernierEtat = ""; majFile(); return; }
+  dernierEtat = "";
   envoiTotal = q.length; envoiFaites = 0;
   majFile();
   let envoyees = 0;
