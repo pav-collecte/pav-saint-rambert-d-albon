@@ -4,7 +4,7 @@
 <text x="44" y="56" text-anchor="middle" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="600" fill="#fff">C</text>
 <text x="85" y="29" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" letter-spacing="1" fill="#6A716B">POINTS DE COLLECTE — SAINT-RAMBERT-D&apos;ALBON</text>
 <text x="85" y="51" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="600" fill="#1A1F1C">Moyen</text>
-<text x="85" y="70" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#6A716B">5 des 13 points relevés · dernier le 17 décembre</text>
+<text x="85" y="70" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" fill="#6A716B">5 des 13 points relevés · dernier le 22 décembre</text>
 <rect x="15.0" y="86" width="103.6" height="26" rx="4" fill="#1b7a3e" opacity="0.34"/>
 <text x="66.8" y="104" text-anchor="middle" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#fff">A</text>
 <rect x="121.6" y="86" width="103.6" height="26" rx="4" fill="#74a524" opacity="0.34"/>
@@ -21,10 +21,10 @@
 <text x="45" y="144" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13.5" fill="#1A1F1C">Avenue du Docteur Lucien Steinberg</text>
 <text x="545" y="144" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6A716B">Point noir</text>
 <line x1="15" y1="154" x2="545" y2="154" stroke="#D8DCD7" stroke-width="1"/>
-<rect x="15" y="159" width="21" height="21" rx="6" fill="#d7a208"/>
-<text x="25.5" y="174" text-anchor="middle" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#fff">C</text>
+<rect x="15" y="159" width="21" height="21" rx="6" fill="#bd2a1d"/>
+<text x="25.5" y="174" text-anchor="middle" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#fff">E</text>
 <text x="45" y="174" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13.5" fill="#1A1F1C">Route de Sablons — boulodrome</text>
-<text x="545" y="174" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6A716B">Moyen</text>
+<text x="545" y="174" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6A716B">Point noir</text>
 <line x1="15" y1="184" x2="545" y2="184" stroke="#D8DCD7" stroke-width="1"/>
 <rect x="15" y="189" width="21" height="21" rx="6" fill="#74a524"/>
 <text x="25.5" y="204" text-anchor="middle" font-family="Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#fff">B</text>
