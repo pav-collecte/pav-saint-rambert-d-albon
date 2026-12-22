@@ -1,7 +1,7 @@
 {
  "commune": "Saint-Rambert-d'Albon",
  "departement": "26",
- "maj": "2026-12-20T08:49:23Z",
+ "maj": "2026-12-22T17:01:56Z",
  "source": "classeur des relevés de Saint-Rambert-d'Albon",
  "referentiel": [
   {
@@ -1187,6 +1187,26 @@
    "cause": "incivilite",
    "confiance": 0.5,
    "texte": "Deux colonnes enterrées à dôme gris (flux présumé ordures ménagères, non certain), rien posé sur les dômes; au pied, deux grands cartons non pliés, un sac bleu, une cagette verte et des cartons à plat. [agent : plein] [agent : sale]",
+   "personneVisible": false,
+   "plaqueLisible": false,
+   "agent": "plein,sale"
+  },
+  {
+   "uuid": "0b7e8cf8-bf71-45c0-8555-21e25ff8e3a8",
+   "ts": "2026-12-22T16:58:55.706Z",
+   "site": "SRAL-26",
+   "flux": "ordures_menageres",
+   "photo": "1LifPzZjF_XJxY9eBbWoAdh5SBB1XqKQK",
+   "inaccessible": false,
+   "vues": 1,
+   "dessus": 1,
+   "bloquees": 0,
+   "pleines": 1,
+   "depotSol": true,
+   "sacs": 5,
+   "cause": "saturation",
+   "confiance": 0.75,
+   "texte": "Photo de nuit : un sac noir est posé sur le dôme et dans l'ouverture de la colonne OM (plaque « ordures ménagères »). Plusieurs sacs, une caisse verte et un objet type enjoliveur sont au sol. Une seconde colonne est coupée à droite, non comptée. [agent : plein] [agent : sale]",
    "personneVisible": false,
    "plaqueLisible": false,
    "agent": "plein,sale"
